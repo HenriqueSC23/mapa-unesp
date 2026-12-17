@@ -1,0 +1,122 @@
+{
+  "municipio": "Bauru (SP)",
+  "codigo_ibge": "3506003",
+  "escopo": "Amostra do índice de busca. A cobertura depende dos locais listados.",
+  "atribuicao": "Dados cartográficos do OpenStreetMap © colaboradores do OpenStreetMap, sob ODbL: https://www.openstreetmap.org/copyright",
+  "entradas": [
+    {
+      "id": "escola-salvador-filardi",
+      "nome": "E.E. Salvador Filardi",
+      "termos_alternativos": [
+        "Escola Estadual Salvador Filardi"
+      ],
+      "tipo": "Escola",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.115663, -22.317695],
+      "feicao_id": "escola-salvador-filardi"
+    },
+    {
+      "id": "escola-irma-arminda-sbrissia",
+      "nome": "E.E. Irmã Arminda Sbrissia",
+      "termos_alternativos": [
+        "Escola Estadual Irmã Arminda Sbrissia"
+      ],
+      "tipo": "Escola",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.11616, -22.313802],
+      "feicao_id": "escola-irma-arminda-sbrissia"
+    },
+    {
+      "id": "hospital-manoel-de-abreu",
+      "nome": "Hospital Manoel de Abreu",
+      "termos_alternativos": [],
+      "tipo": "Hospital",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.100952, -22.328672],
+      "feicao_id": "hospital-manoel-de-abreu"
+    },
+    {
+      "id": "rua-sao-sebastiao-trecho-oeste",
+      "nome": "Rua São Sebastião",
+      "termos_alternativos": [],
+      "tipo": "Rua",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.117907, -22.310718],
+      "feicao_id": "rua-sao-sebastiao-trecho-oeste"
+    },
+    {
+      "id": "ribeirao-da-grama-trecho",
+      "nome": "Ribeirão da Grama",
+      "termos_alternativos": [
+        "Córrego da Grama"
+      ],
+      "tipo": "Curso d’água",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.108913, -22.322604],
+      "feicao_id": "ribeirao-da-grama-trecho"
+    },
+    {
+      "id": "avenida-nacoes-unidas-trecho-vitoria-regia",
+      "nome": "Avenida Nações Unidas",
+      "termos_alternativos": [
+        "Av. Nações Unidas"
+      ],
+      "tipo": "Avenida",
+      "dentro_recorte_prancha": false,
+      "coordenadas": [-49.057457, -22.331212],
+      "feicao_id": "avenida-nacoes-unidas-trecho-vitoria-regia"
+    },
+    {
+      "id": "conjunto-edson-francisco-da-silva",
+      "nome": "Núcleo Habitacional Edson Francisco da Silva",
+      "termos_alternativos": [
+        "Bauru XVI",
+        "Bauru 16",
+        "Edson Francisco da Silva"
+      ],
+      "tipo": "Conjunto habitacional",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.124382, -22.313868],
+      "feicao_id": "conjunto-edson-francisco-da-silva"
+    },
+    {
+      "id": "parque-vitoria-regia",
+      "nome": "Parque Vitória Régia",
+      "termos_alternativos": [
+        "Cesar Benedito Fernandes Rodrigues"
+      ],
+      "tipo": "Parque",
+      "dentro_recorte_prancha": false,
+      "coordenadas": [-49.058191, -22.331684],
+      "feicao_id": "parque-vitoria-regia"
+    },
+    {
+      "id": "bairro-jardim-rosa-branca",
+      "nome": "Jardim Rosa Branca",
+      "termos_alternativos": [],
+      "tipo": "Bairro",
+      "dentro_recorte_prancha": true,
+      "coordenadas": [-49.104332, -22.317231],
+      "fontes": [
+        {
+          "nome": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4280565650"
+        }
+      ]
+    },
+    {
+      "id": "bairro-vila-cidade-universitaria",
+      "nome": "Vila Cidade Universitária",
+      "termos_alternativos": [],
+      "tipo": "Bairro",
+      "dentro_recorte_prancha": false,
+      "coordenadas": [-49.054967, -22.337354],
+      "fontes": [
+        {
+          "nome": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/2306548469"
+        }
+      ]
+    }
+  ]
+}

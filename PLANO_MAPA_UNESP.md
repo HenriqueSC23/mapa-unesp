@@ -85,4 +85,6 @@ A manutenção inclui acompanhar as cotas, carregar fotos completas sob demanda 
 
 A primeira etapa e a preparação da base web podem avançar em paralelo. O fluxo de cadastro e revisão depende das permissões do Supabase. A ampliação do acervo por bairros, a rotina de exportação e a continuidade entre semestres ficam na etapa de manutenção após a demonstração.
 
+O [registro da etapa 1](docs/etapa-1-cartografia.md) reúne a leitura da prancha, as fontes consultadas, a amostra cartográfica, o índice de busca de amostra e as pendências de validação.
+
 **Pendências para a próxima reunião.** Confirmar o primeiro recorte de levantamento, verificar a origem da cartografia e as marcações sem correspondência na tabela, decidir se “casas” exige observação de moradias individuais e designar quem revisará os registros e cuidará da continuidade após o semestre.

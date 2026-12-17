@@ -1,0 +1,397 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [
+    -49.129174,
+    -22.3328103,
+    -49.0560031,
+    -22.3069097
+  ],
+  "municipio": "Bauru (SP)",
+  "codigo_ibge": "3506003",
+  "finalidade": "Amostra da etapa 1 para validação do Mapa UNESP.",
+  "atribuicao": "Dados cartográficos do OpenStreetMap © colaboradores do OpenStreetMap, sob ODbL: https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "escola-salvador-filardi",
+      "properties": {
+        "nome": "E.E. Salvador Filardi",
+        "categoria": "Educação",
+        "subcategoria": "Escola",
+        "dentro_recorte_prancha": true,
+        "endereco": "Rua Irene Pregnolato Pinto Nogueira, Jardim Nova Esperança",
+        "precisao": "Ponto representativo no recinto escolar. Confirmar a entrada e a numeração.",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/1450719466"
+          },
+          {
+            "nome": "Secretaria da Educação de São Paulo · CIE 25288",
+            "url": "https://transparencia.educacao.sp.gov.br/Home/DetalhesEscola?codesc=25288"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-49.115663, -22.317695]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "escola-irma-arminda-sbrissia",
+      "properties": {
+        "nome": "E.E. Irmã Arminda Sbrissia",
+        "categoria": "Educação",
+        "subcategoria": "Escola",
+        "dentro_recorte_prancha": true,
+        "endereco": "Rua Benedito de Abreu, 2-41",
+        "precisao": "Ponto representativo no recinto escolar.",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/672327215"
+          },
+          {
+            "nome": "Prefeitura de Bauru · endereço da escola",
+            "url": "https://www2.bauru.sp.gov.br/materia.aspx?n=45521"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-49.11616, -22.313802]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hospital-manoel-de-abreu",
+      "properties": {
+        "nome": "Hospital Manoel de Abreu",
+        "categoria": "Saúde",
+        "subcategoria": "Hospital",
+        "dentro_recorte_prancha": true,
+        "endereco": "Rua Salvador Filardi, 6-88",
+        "precisao": "Ponto representativo no recinto hospitalar.",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/1329289788"
+          },
+          {
+            "nome": "Famesp · Hospital Manoel de Abreu",
+            "url": "https://www.famesp.org.br/hospital-manoel-de-abreu-hma/"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-49.100952, -22.328672]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rua-sao-sebastiao-trecho-oeste",
+      "properties": {
+        "nome": "Rua São Sebastião",
+        "categoria": "Sistema viário",
+        "subcategoria": "Rua",
+        "dentro_recorte_prancha": true,
+        "precisao": "Eixo de um segmento da rua conforme o OpenStreetMap.",
+        "escopo_geometria": "Trecho oeste",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/182856449"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-49.1232473, -22.3069097],
+          [-49.1232112, -22.3069392],
+          [-49.1226404, -22.3073242],
+          [-49.122507, -22.3074123],
+          [-49.1219817, -22.3077851],
+          [-49.121843, -22.3078835],
+          [-49.1214518, -22.3081611],
+          [-49.1210568, -22.3084414],
+          [-49.1209308, -22.3085308],
+          [-49.1204221, -22.3088918],
+          [-49.1202735, -22.3089972],
+          [-49.1198922, -22.3092679],
+          [-49.1194788, -22.3095612],
+          [-49.1193895, -22.3096246],
+          [-49.1188891, -22.3099801],
+          [-49.1186921, -22.3101201],
+          [-49.1183913, -22.3103337],
+          [-49.117907, -22.3107181],
+          [-49.1174194, -22.3110858],
+          [-49.1171235, -22.3113192],
+          [-49.1169052, -22.3114571],
+          [-49.1164203, -22.3118485],
+          [-49.1163621, -22.3118961],
+          [-49.11592, -22.3122162],
+          [-49.1156102, -22.3124792],
+          [-49.1152489, -22.3127372],
+          [-49.1148283, -22.3130603],
+          [-49.1140661, -22.3135861],
+          [-49.1133019, -22.3142088],
+          [-49.1125445, -22.3147814],
+          [-49.1118701, -22.3152901],
+          [-49.110449, -22.3163636],
+          [-49.1099825, -22.3167199],
+          [-49.1093098, -22.3172347]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ribeirao-da-grama-trecho",
+      "properties": {
+        "nome": "Ribeirão da Grama",
+        "categoria": "Hidrografia",
+        "subcategoria": "Curso d’água",
+        "dentro_recorte_prancha": true,
+        "precisao": "Traçado de um trecho no OpenStreetMap. A nomenclatura da camada deve ser validada.",
+        "escopo_geometria": "Trecho junto ao vale ilustrado na prancha",
+        "status_validacao": "validar_nomenclatura",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/746139912"
+          },
+          {
+            "nome": "Prefeitura de Bauru · caracterização municipal, seção de hidrografia",
+            "url": "https://www2.bauru.sp.gov.br/arquivos/arquivos_site/sec_meioambiente/plano_saneamento/Arquivos/Caracteriza%C3%A7%C3%A3o_Municipal.pdf#page=25"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-49.1143692, -22.3221079],
+          [-49.1141063, -22.3222295],
+          [-49.1137683, -22.3222369],
+          [-49.113476, -22.3222568],
+          [-49.1132614, -22.3223858],
+          [-49.112953, -22.3224677],
+          [-49.1126847, -22.3225917],
+          [-49.1125023, -22.3226835],
+          [-49.112379, -22.3227803],
+          [-49.1119015, -22.3227778],
+          [-49.1117004, -22.3228324],
+          [-49.1113973, -22.3227828],
+          [-49.1112229, -22.3227828],
+          [-49.1109708, -22.3228572],
+          [-49.1107777, -22.3229465],
+          [-49.1105148, -22.3228746],
+          [-49.1103217, -22.3227505],
+          [-49.1100106, -22.3227406],
+          [-49.1097611, -22.3227059],
+          [-49.1094714, -22.3226066],
+          [-49.1091201, -22.3225297],
+          [-49.108986, -22.322557],
+          [-49.1089135, -22.3226041],
+          [-49.1087607, -22.3225942],
+          [-49.1085541, -22.3224602],
+          [-49.1084012, -22.3223932],
+          [-49.1082162, -22.3223957],
+          [-49.1080713, -22.3224801],
+          [-49.1079479, -22.3226438],
+          [-49.1078165, -22.322686],
+          [-49.1076663, -22.3227629],
+          [-49.1074786, -22.3227381],
+          [-49.1072693, -22.3225495],
+          [-49.1070414, -22.3225099],
+          [-49.1068053, -22.3224429],
+          [-49.106344, -22.3222146],
+          [-49.105998, -22.3219714],
+          [-49.1057351, -22.321902],
+          [-49.1054615, -22.3218275],
+          [-49.105196, -22.3215323],
+          [-49.1047883, -22.3213635],
+          [-49.1044182, -22.3211774],
+          [-49.1039434, -22.3206291],
+          [-49.1036886, -22.3204852],
+          [-49.1035223, -22.3203735]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "avenida-nacoes-unidas-trecho-vitoria-regia",
+      "properties": {
+        "nome": "Avenida Nações Unidas",
+        "categoria": "Sistema viário",
+        "subcategoria": "Avenida",
+        "dentro_recorte_prancha": false,
+        "precisao": "Eixo de uma das pistas mapeadas no OpenStreetMap, na altura do parque.",
+        "escopo_geometria": "Trecho junto ao Parque Vitória Régia",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/98949478"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-49.0560031, -22.3327908],
+          [-49.0564579, -22.3322237],
+          [-49.0568859, -22.3317673],
+          [-49.0570491, -22.3316101],
+          [-49.0574571, -22.331212],
+          [-49.0576868, -22.3310264],
+          [-49.0582107, -22.3306009],
+          [-49.0587456, -22.3302459]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "conjunto-edson-francisco-da-silva",
+      "properties": {
+        "nome": "Núcleo Habitacional Edson Francisco da Silva",
+        "categoria": "Habitação",
+        "subcategoria": "Conjunto habitacional",
+        "dentro_recorte_prancha": true,
+        "numero_prancha": 8,
+        "ano_implantacao": 1985,
+        "programa": "COHAB",
+        "precisao": "Contorno aproximado digitalizado da prancha com alinhamento local a referências do OpenStreetMap. Sujeito a conferência.",
+        "status_validacao": "validar_contorno",
+        "fontes": [
+          {
+            "nome": "Prancha ARQHAB",
+            "url": "../../MAPA_OFICIAL_ARQHAB%20%2884.1%20x%2059.4%20cm%29.pdf"
+          },
+          {
+            "nome": "Prefeitura de Bauru · identificação do Bauru XVI",
+            "url": "https://www2.bauru.sp.gov.br/materia.aspx?n=24341"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/672327215"
+          },
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/1329289788"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-49.126133, -22.310233],
+            [-49.129174, -22.315403],
+            [-49.124088, -22.317188],
+            [-49.122991, -22.315174],
+            [-49.118653, -22.315403],
+            [-49.118354, -22.31522],
+            [-49.119601, -22.314168],
+            [-49.120648, -22.312612],
+            [-49.126133, -22.310233]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parque-vitoria-regia",
+      "properties": {
+        "nome": "Parque Vitória Régia",
+        "categoria": "Espaços públicos",
+        "subcategoria": "Parque",
+        "dentro_recorte_prancha": false,
+        "precisao": "Contorno de referência do OpenStreetMap.",
+        "status_validacao": "referencia_conferida",
+        "fontes": [
+          {
+            "nome": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/281096818"
+          },
+          {
+            "nome": "Prefeitura de Bauru · parques municipais",
+            "url": "https://www2.bauru.sp.gov.br/semma/unidades_ambientais/parques.aspx"
+          }
+        ],
+        "conferido_em": "2026-12-16"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-49.0591961, -22.3302651],
+            [-49.0592442, -22.3302442],
+            [-49.0592582, -22.3302537],
+            [-49.0592524, -22.3302865],
+            [-49.0592402, -22.3303902],
+            [-49.0593196, -22.330723],
+            [-49.0593646, -22.3309273],
+            [-49.0594285, -22.331164],
+            [-49.0593993, -22.3313611],
+            [-49.05935, -22.3314775],
+            [-49.0592842, -22.3315704],
+            [-49.059044, -22.3318836],
+            [-49.0589138, -22.3320701],
+            [-49.0587911, -22.3321862],
+            [-49.0586782, -22.332272],
+            [-49.058636, -22.3323041],
+            [-49.05838, -22.3324701],
+            [-49.0582868, -22.3325305],
+            [-49.0581925, -22.3325824],
+            [-49.0579898, -22.3326899],
+            [-49.057684, -22.3328054],
+            [-49.0576, -22.3328103],
+            [-49.056658, -22.3325522],
+            [-49.0566196, -22.3325158],
+            [-49.0568701, -22.3321261],
+            [-49.0571928, -22.3317267],
+            [-49.0576495, -22.331272],
+            [-49.0579516, -22.3310178],
+            [-49.0583322, -22.3307454],
+            [-49.0583756, -22.3307155],
+            [-49.0591079, -22.3303159],
+            [-49.0591961, -22.3302651]
+          ]
+        ]
+      }
+    }
+  ]
+}
