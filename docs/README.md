@@ -1,0 +1,8 @@
+# Documentação do projeto
+
+- [Plano do projeto](../PLANO_MAPA_UNESP.md) para escopo, arquitetura e etapas.
+- [Etapa 1 — cartografia](etapa-1-cartografia.md) para fontes, precisão da amostra e decisões com a professora.
+- [Ciclo de implementação e validação](ciclo-validacao-mvp.md) para pré-requisitos, testes, evidências e passagem entre etapas.
+- [Design e usabilidade do MVP](design-mvp.md) para fluxos, layout e revisão visual.
+- [Etapa 2 — base web](etapa-2-base-web.md) para o resultado da instalação limpa e dos testes de abertura.
+- [Etapa 3 — prévia da consulta](etapa-3-consulta.md) para os resultados dos testes, métricas e condições de fechamento.

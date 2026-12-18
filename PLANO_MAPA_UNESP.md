@@ -4,7 +4,7 @@
 
 Criar um mapa web interativo de Bauru (SP) para uma disciplina de Arquitetura da UNESP. A turma poderá localizar conjuntos habitacionais e equipamentos do entorno, combinar camadas e registrar observações de campo com foto. O mesmo endereço funcionará no navegador do celular e do computador.
 
-**Bauru inteira deverá estar disponível para navegação, busca e cadastro desde a primeira versão.** O recorte da prancha será a primeira área de levantamento detalhado. O mapa deve indicar onde o levantamento da disciplina já foi realizado, para que a ausência de um equipamento cadastrado em uma área ainda em estudo seja interpretada corretamente.
+**Bauru inteira deverá estar disponível para navegação, busca e cadastro desde a primeira versão.** O recorte da prancha é a primeira área de levantamento detalhado. Na demonstração, o perímetro do Bauru XVI aparece identificado como aproximado. O mapa deve indicar onde o levantamento da disciplina já foi realizado, para que a ausência de um equipamento cadastrado em uma área ainda em estudo seja interpretada corretamente.
 
 No computador, o mapa terá um painel com busca, filtros, legenda e ficha do local selecionado. No celular, o mapa terá controles adequados ao toque, com busca e botão **Adicionar ponto** acessíveis. O objetivo de custo é **R$ 0 por mês para o piloto**, dentro das cotas gratuitas.
 
@@ -42,7 +42,7 @@ O formulário será o mesmo para cadastrar um equipamento, relatar um problema o
 | Quem registrou | Preenchido pela conta autenticada. Visível apenas à equipe responsável pela revisão. |
 | Localização, data e status | Preenchidos pelo sistema a partir do pino confirmado, da data de envio e do estado da revisão. |
 
-No piloto, a consulta fica restrita à turma. Participantes autorizados enviam registros, e a professora ou equipe designada revisa a localização, os dados e a foto. Após o envio, a pessoa recebe a confirmação **Registro enviado para revisão**. Os registros aprovados aparecem na camada correspondente. Na revisão, a equipe deve evitar expor rostos, placas e endereços residenciais. Antes de abrir contribuições diretas de moradores ou divulgar o mapa fora da turma, a disciplina deverá definir acesso às fotos, prazo de guarda e procedimento de retirada. [Orientação da ANPD para fins acadêmicos](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-tratamento-de-dados-pessoais-para-fins-academicos-e-para-a-realizacao-de-estudos-e-pesquisas)
+A consulta inicial fica disponível a qualquer pessoa com o link, que será compartilhado com a turma. Definir as regras de envio, revisão e acesso a registros e fotos antes de conectar o Supabase. A equipe designada para a revisão confere a localização, os dados e a foto. Após o envio, a pessoa recebe a confirmação **Registro enviado para revisão**. Os registros aprovados aparecem na camada correspondente conforme as permissões definidas para o piloto. Na revisão, a equipe deve evitar expor rostos, placas e endereços residenciais. Antes de abrir contribuições diretas de moradores ou divulgar o mapa fora da turma, a disciplina deverá definir acesso às fotos, prazo de guarda e procedimento de retirada. [Orientação da ANPD para fins acadêmicos](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-tratamento-de-dados-pessoais-para-fins-academicos-e-para-a-realizacao-de-estudos-e-pesquisas)
 
 ## 4. Fontes e preparação cartográfica
 
@@ -63,7 +63,7 @@ No piloto, a consulta fica restrita à turma. Participantes autorizados enviam r
 | Vercel Hobby | Hospedar o site gerado pelo Vite em um novo projeto no espaço que Henrique já usa. O site será publicado em um endereço `vercel.app`, com deploys a partir de `main`. O uso do mapa soma-se ao dos demais projetos do espaço. |
 | Supabase Free | Supabase Auth para login, PostgreSQL para registros e permissões, e Storage privado para fotos. O plano inclui 500 MB de banco e 1 GB de arquivos e pode pausar o projeto após um período de inatividade. |
 
-Os pontos de campo serão armazenados no Supabase com latitude e longitude. As regras de acesso devem ser aplicadas no banco e no armazenamento, inclusive ao acessar os dados diretamente pela API. A autoria ficará em dados restritos à equipe de revisão. O mapa da turma consultará os registros aprovados. [Controle de acesso a linhas no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Permissões do Storage](https://supabase.com/docs/guides/storage/security/access-control)
+Os pontos de campo serão armazenados no Supabase com latitude e longitude. As regras de acesso devem ser aplicadas no banco e no armazenamento, inclusive ao acessar os dados diretamente pela API. A autoria ficará em dados restritos à equipe de revisão. A visibilidade dos registros aprovados será decidida antes de conectá-los à consulta pública de referência. [Controle de acesso a linhas no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Permissões do Storage](https://supabase.com/docs/guides/storage/security/access-control)
 
 O piloto usará os planos gratuitos e o endereço fornecido pela Vercel. A Vercel Hobby se destina a uso pessoal e não comercial e tem restrições para deploys de repositórios privados de organizações. Caso a UNESP assuma a operação, reavaliar a titularidade e a hospedagem. [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Plano Hobby](https://vercel.com/docs/plans/hobby) · [Integração Git](https://vercel.com/docs/git) · [Plano gratuito do Supabase](https://supabase.com/pricing)
 
@@ -86,5 +86,7 @@ A manutenção inclui acompanhar as cotas, carregar fotos completas sob demanda 
 A primeira etapa e a preparação da base web podem avançar em paralelo. O fluxo de cadastro e revisão depende das permissões do Supabase. A ampliação do acervo por bairros, a rotina de exportação e a continuidade entre semestres ficam na etapa de manutenção após a demonstração.
 
 O [registro da etapa 1](docs/etapa-1-cartografia.md) reúne a leitura da prancha, as fontes consultadas, a amostra cartográfica, o índice de busca de amostra e as pendências de validação.
+
+O [ciclo de implementação e validação](docs/ciclo-validacao-mvp.md) detalha os pré-requisitos, as verificações obrigatórias, os limites de desempenho e a evidência necessária para avançar. A [referência de design](docs/design-mvp.md) descreve os fluxos e os critérios de revisão da interface.
 
 **Pendências para a próxima reunião.** Confirmar o primeiro recorte de levantamento, verificar a origem da cartografia e as marcações sem correspondência na tabela, decidir se “casas” exige observação de moradias individuais e designar quem revisará os registros e cuidará da continuidade após o semestre.

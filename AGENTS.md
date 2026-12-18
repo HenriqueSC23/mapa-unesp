@@ -13,4 +13,6 @@ O projeto é um mapa web de Bauru (SP) para uma disciplina de Arquitetura da UNE
 ## Como trabalhar neste repositório
 
 - Mantenha este arquivo focado em regras duradouras. Registre escolhas de arquitetura, comandos, etapas e pendências na documentação apropriada.
-- Ao mudar um fluxo, verifique o comportamento pela interface que a turma usa e execute as verificações pertinentes disponíveis no repositório. Para alterações no mapa ou no cadastro, confira o impacto no celular e no computador.
+- Use o [ciclo de implementação e validação](docs/ciclo-validacao-mvp.md) para planejar e encerrar cada etapa. Avance somente quando os testes e as validações aplicáveis passarem, com evidência registrada.
+- Mantenha um `README.md` curto em cada pasta versionada que represente um setor do projeto. Leia primeiro os resumos da pasta afetada, de seus diretórios-pai e das dependências que a mudança realmente toca. Mantenha os resumos atualizados junto com as mudanças.
+- Para mudanças na interface, use a [referência de design e usabilidade](docs/design-mvp.md) e verifique os fluxos no celular e no computador.
