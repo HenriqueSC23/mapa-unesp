@@ -1,0 +1,5 @@
+# Migrações do banco
+
+`20261218103000_registros_campo.sql` cria registros de campo com RLS, a autorização de revisores em esquema privado, a projeção pública dos pontos aprovados e as políticas do bucket de fotos. `enviar_registro` conclui o rascunho de forma idempotente. `revisar_registro` decide um registro pendente e se a foto pode ser publicada.
+
+O cliente usa a chave pública e sua sessão Auth. O papel de revisão vem da tabela `app_privado.revisores`, administrada pelo responsável do banco. O caminho de foto é `<id do registro>/foto.jpg`, sem identificador de autoria. Somente JPEG de até 500.000 bytes, escrito uma vez em um rascunho próprio; a publicação é decidida depois. Execute `npm run test:permissoes` após qualquer migração.

@@ -9,6 +9,7 @@ Mapa web para consulta e levantamento de campo em Bauru (SP), usado por uma disc
 | [`tests/`](tests/README.md) | Fluxos automatizados no navegador. |
 | [`public/`](public/README.md) | Arquivos estáticos distribuídos com o site. |
 | [`docs/`](docs/README.md) | Planejamento, design e critérios de validação. |
+| [`supabase/`](supabase/README.md) | Banco de dados, permissões, fotos e testes da API local. |
 
 ## Rodar localmente
 

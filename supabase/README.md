@@ -1,0 +1,9 @@
+# Supabase local
+
+`config.jsonc` configura PostgreSQL, Data API, Auth e Storage do ambiente de desenvolvimento. A estrutura, as funções e as regras de acesso ficam em [migrations/](migrations/README.md). A [matriz de testes](tests/README.md) valida os papéis usando sessões distintas e chamadas reais aos serviços locais.
+
+Na raiz, com Docker iniciado, execute `npm ci`, `npx supabase start -x realtime,edge-runtime,logflare,vector,supavisor,imgproxy,studio,postgres-meta,mailpit` e `npm run test:permissoes`. As chaves locais vêm de `npx supabase status`; mantenha as chaves privilegiadas fora da aplicação e do Git. O teste usa apenas o ambiente local. `npx supabase db reset --local` recria a estrutura a partir das migrações e apaga os dados locais.
+
+Para conectar as telas ao ambiente, copie `../.env.example` para `.env.local` na raiz e preencha com a URL e a chave publicável. A matriz consulta as credenciais locais diretamente pela CLI.
+
+Para as decisões de acesso, configuração hospedada e cotas, consulte [Etapa 4](../docs/etapa-4-supabase.md).

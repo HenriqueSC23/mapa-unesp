@@ -6,3 +6,4 @@
 - [Design e usabilidade do MVP](design-mvp.md) para fluxos, layout e revisão visual.
 - [Etapa 2 — base web](etapa-2-base-web.md) para o resultado da instalação limpa e dos testes de abertura.
 - [Etapa 3 — prévia da consulta](etapa-3-consulta.md) para os resultados dos testes, métricas e condições de fechamento.
+- [Etapa 4 — Supabase e permissões](etapa-4-supabase.md) para as regras de acesso, configuração e matriz de validação.

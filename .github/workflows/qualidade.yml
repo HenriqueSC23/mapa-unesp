@@ -28,3 +28,19 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+
+  permissoes:
+    name: Permissões do Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start -x realtime,edge-runtime,logflare,vector,supavisor,imgproxy,studio,postgres-meta,mailpit > "$RUNNER_TEMP/supabase-local.log" 2>&1
+      - run: npm run test:permissoes
