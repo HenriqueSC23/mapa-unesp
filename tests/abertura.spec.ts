@@ -13,3 +13,24 @@ test('abre em português, sem rolagem horizontal nem violações automatizadas',
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(scan.violations).toEqual([])
 })
+
+test('antecipa somente o tile da vista inicial nas telas previstas', async ({ page }) => {
+  await simularTiles(page)
+  const url = 'https://tile.openstreetmap.org/12/1489/2308.png'
+  const requisicoes: string[] = []
+  page.on('request', (request) => {
+    if (request.url() === url) requisicoes.push(request.url())
+  })
+  await page.goto('/')
+  await expect(page.locator('.map-area')).toHaveAttribute('data-mapa-base', 'pronta')
+  const ativo = await page.evaluate((href) => {
+    const link = document.querySelector<HTMLLinkElement>(`link[rel="preload"][href="${href}"]`)
+    return Boolean(link && window.matchMedia(link.media).matches)
+  }, url)
+  if (ativo) {
+    await expect(page.locator(`.leaflet-tile-loaded[src="${url}"]`)).toBeInViewport()
+    expect(requisicoes).toHaveLength(1)
+  } else {
+    expect(requisicoes).toHaveLength(0)
+  }
+})

@@ -9,19 +9,29 @@ A consulta usa Base UI, a mesma base dos componentes shadcn escolhidos. O Combob
 ## Verificação local
 
 - Verificação de tipos, lint e build de produção concluídos. Vitest passou nos 6 testes, incluindo as 30 consultas do teste de tempo de busca.
-- Playwright passou nos 18 testes em desktop, Android simulado e iPhone simulado. Foram cobertos busca dentro e fora da prancha, identificação do contorno aproximado, filtros, atribuição, falha dos tiles, acessibilidade automatizada, navegação por teclado na busca e no mapa, retorno de foco, expansão da ficha e posição da feição em relação ao painel. Os testes usam tiles simulados para manter a execução reproduzível.
+- Playwright passou nos 21 testes em desktop, Android simulado e iPhone simulado. Foram cobertos busca dentro e fora da prancha, identificação do contorno aproximado, filtros, atribuição, falha dos tiles, acessibilidade automatizada, navegação por teclado na busca e no mapa, retorno de foco, expansão da ficha, posição da feição em relação ao painel e reutilização da imagem antecipada. Os testes usam tiles simulados para manter a execução reproduzível.
 - Uma conferência visual separada abriu a prévia com tiles reais em 360 × 800, 390 × 844 e 1440 × 900, sem erros JavaScript ou rolagem horizontal. A auditoria de dependências reportou zero vulnerabilidades conhecidas.
 
 | Medida móvel | Resultado | Meta |
 | --- | --- | --- |
-| LCP | 2,68 s | ≤ 2,50 s |
-| Tempo até completar o mapa-base detalhado | 2,66 s | ≤ 4,00 s |
+| LCP | 1,74 s | ≤ 2,50 s |
+| Tempo até completar o mapa-base detalhado | 2,45 s | ≤ 4,00 s |
 | CLS | 0,00 | ≤ 0,10 |
-| TBT | 27 ms | ≤ 200 ms |
+| TBT | 47 ms | ≤ 200 ms |
 | JS e CSS iniciais, incluindo o Combobox | 182 KB gzip | ≤ 350 KB |
 
-Os tempos são medianas de três execuções do Lighthouse com cache frio, 1,6 Mbps de download, 1 Mbps de upload, 150 ms de latência e CPU em 4×. O LCP ficou entre 2,67 s e 2,77 s na build revisada. A entrada com CSS é de 133 KB gzip, a busca e seu módulo compartilhado acrescentam 49 KB e o Sheet ou Drawer acrescenta 15 KB quando carregado. A faixa do LCP reflete, entre outros fatores, o tempo de resposta dos tiles externos.
+Os tempos são medianas de três execuções do Lighthouse 13.9.0 com a build de produção, cache frio, perfil móvel de 412 × 823, 1,6 Mbps de download, 1 Mbps de upload, 150 ms de latência, CPU em 4× e `throttlingMethod=devtools`. A rodada anterior tinha LCP de 2,68 s. A conferência antes do ajuste no dia 18/12/2026 registrou 2,35 s, com a imagem central do mapa iniciando cerca de 1,27 s após a navegação.
+
+O HTML passou a antecipar a requisição do tile central da vista inicial, exclusivamente nas telas de 350–650 px de largura e pelo menos 480 px de altura, com a fonte padrão. Ele permanece visível e é reutilizado pelo Leaflet; são mantidos o cache e as requisições normais de navegação. A regra está em `vite.config.ts`, com teste de uso da imagem e de requisição única nos três dispositivos. [Política de tiles do OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) · [Otimização do LCP](https://web.dev/articles/optimize-lcp)
+
+| Rodada | LCP | Mapa-base completo | CLS | TBT |
+| --- | --- | --- | --- | --- |
+| 1 | 1,90 s | 2,62 s | 0,00 | 65 ms |
+| 2 | 1,65 s | 2,40 s | 0,00 | 0 ms |
+| 3 | 1,74 s | 2,45 s | 0,00 | 47 ms |
+
+A entrada com CSS é de 133 KB gzip, a busca e seu módulo compartilhado acrescentam 49 KB e o Sheet ou Drawer acrescenta 15 KB quando carregado. Em todas as rodadas a imagem antecipada foi requisitada uma única vez e continuou sendo o elemento do LCP. A regra de medição do mapa completo permanece a mesma.
 
 ## Situação da etapa
 
-A etapa permanece em revisão. Os fluxos da consulta passaram nos testes. A etapa fica aberta até a avaliação visual de Henrique e o cumprimento da meta de LCP de 2,50 s. O alinhamento de acesso e moderação dos registros continua reservado para antes da integração com o Supabase.
+**Etapa aprovada em 18/12/2026.** Henrique aprovou o visual da consulta. As três rodadas de desempenho cumpriram as metas. Foram executados `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e -- --workers=2` e `npm audit --audit-level=high` com sucesso. O próximo passo é preparar o Supabase e validar suas permissões.
