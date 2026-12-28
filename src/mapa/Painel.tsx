@@ -1,6 +1,11 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { Drawer } from '@base-ui/react/drawer'
-import { BookOpen, ChevronDown, ChevronUp, ExternalLink, Info, Layers3, MapPin, SlidersHorizontal, X } from 'lucide-react'
+import { Select } from '@base-ui/react/select'
+import {
+  Check, ChevronDown, ChevronUp, Cross, ExternalLink, GraduationCap, Hash,
+  House, Info, LocateFixed, MapPin, Route, ScanLine, Trees, Waves, X,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import {
   camadaDe, camadas, contagemPorCamada, coresPorDecada, gavetaCompacta, gavetaExpandida, linkDaFonte, obterDecada,
@@ -9,10 +14,26 @@ import type { Categoria, Feicao, FiltrosHabitacao, Fonte, Lugar } from './dados'
 
 export type Aba = 'camadas' | 'legenda' | 'local'
 const alturasGaveta = [gavetaCompacta, gavetaExpandida]
+const iconesCamadas: Partial<Record<Categoria, LucideIcon>> = {
+  Habitação: House,
+  Educação: GraduationCap,
+  Saúde: Cross,
+  'Espaços públicos': Trees,
+  Hidrografia: Waves,
+  'Sistema viário': Route,
+}
+const decadas = [
+  { value: '', label: 'Todas' },
+  ...Object.keys(coresPorDecada).map((ano) => ({ value: ano, label: 'Anos ' + ano })),
+]
+const programas = [
+  { value: '', label: 'Todos' },
+  ...['COHAB', 'INOCOOP', 'MCMV'].map((nome) => ({ value: nome, label: nome })),
+]
 
-export function Simbolo({ nome }: { nome: Categoria }) {
-  const camada = camadaDe(nome)
-  return <span className={'layer-symbol ' + camada.simbolo} style={{ color: camada.cor }} aria-hidden="true" />
+function IconeCamada({ nome }: { nome: Categoria }) {
+  const Icone = iconesCamadas[nome] ?? MapPin
+  return <Icone size={20} color={camadaDe(nome).cor} aria-hidden="true" />
 }
 
 function CamadaControle({ nome, marcada, onAlternar }: {
@@ -21,11 +42,46 @@ function CamadaControle({ nome, marcada, onAlternar }: {
   const quantidade = contagemPorCamada.get(nome) ?? 0
   return (
     <label className="layer-row">
-      <Simbolo nome={nome} />
+      <IconeCamada nome={nome} />
       <span className="layer-name">{nome}</span>
       <span className="layer-count" aria-hidden="true">{quantidade}</span>
       <input type="checkbox" checked={marcada} onChange={() => onAlternar(nome)} />
+      <span className="layer-switch" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
     </label>
+  )
+}
+
+function FiltroHabitacao({ id, titulo, opcoes, valor, onAlterar }: {
+  id: string
+  titulo: string
+  opcoes: { value: string; label: string }[]
+  valor: string
+  onAlterar: (valor: string) => void
+}) {
+  return (
+    <div className="housing-field">
+      <Select.Root items={opcoes} value={valor} onValueChange={(novo) => onAlterar(novo ?? '')}>
+        <Select.Label className="filter-label">{titulo}</Select.Label>
+        <Select.Trigger id={id} className="filter-trigger" data-filtrado={!!valor}>
+          <Select.Value />
+          <Select.Icon><ChevronDown size={16} aria-hidden="true" /></Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner className="filter-positioner" sideOffset={6} alignItemWithTrigger={false}>
+            <Select.Popup className="filter-popup">
+              <Select.List className="filter-list" aria-label={titulo}>
+                {opcoes.map(({ value, label }) => (
+                  <Select.Item key={value} value={value} className="filter-option">
+                    <Select.ItemText>{label}</Select.ItemText>
+                    <Select.ItemIndicator><Check size={16} strokeWidth={2.5} aria-hidden="true" /></Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </div>
   )
 }
 
@@ -47,23 +103,13 @@ export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, qua
           <CamadaControle key={nome} nome={nome} marcada={visiveis.has(nome)} onAlternar={onAlternar} />
         ))}
       </div>
-      <fieldset className="housing-filters">
-        <legend><SlidersHorizontal size={15} aria-hidden="true" /> Filtros de habitação</legend>
-        <label>Década
-          <select id="filtro-decada" value={filtros.decada} onChange={(event) => onFiltros({ ...filtros, decada: event.target.value })}>
-            <option value="">Todas</option>
-            {Object.keys(coresPorDecada).map((decada) => <option key={decada} value={decada}>Anos {decada}</option>)}
-          </select>
-        </label>
-        <label>Programa
-          <select id="filtro-programa" value={filtros.programa} onChange={(event) => onFiltros({ ...filtros, programa: event.target.value })}>
-            <option value="">Todos</option>
-            <option>COHAB</option>
-            <option>INOCOOP</option>
-            <option>MCMV</option>
-          </select>
-        </label>
-      </fieldset>
+      <div className="housing-filters" role="group" aria-labelledby="titulo-filtros">
+        <h3 id="titulo-filtros">Filtros de habitação</h3>
+        <FiltroHabitacao id="filtro-decada" titulo="Década" opcoes={decadas} valor={filtros.decada}
+          onAlterar={(decada) => onFiltros({ ...filtros, decada })} />
+        <FiltroHabitacao id="filtro-programa" titulo="Programa" opcoes={programas} valor={filtros.programa}
+          onAlterar={(programa) => onFiltros({ ...filtros, programa })} />
+      </div>
       {(filtros.decada || filtros.programa) && (
         <div className="active-filters" role="group" aria-label="Filtros ativos">
           {(['decada', 'programa'] as const).filter((chave) => filtros[chave]).map((chave) => {
@@ -84,25 +130,39 @@ export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, qua
 }
 
 export function Legenda() {
+  const formas = { ponto: 'Ponto', area: 'Área', linha: 'Linha' }
   return (
     <>
-      <h3 className="legend-heading">Símbolos e limites</h3>
-      <ul className="legend-list">
-        {camadas.filter(({ nome }) => contagemPorCamada.get(nome)).map(({ nome }) => (
-          <li key={nome}><Simbolo nome={nome} />{nome}</li>
+      <div className="layers-heading">
+        <h3>Camadas</h3>
+        <span className="subtle-number">No mapa</span>
+      </div>
+      <ul className="legend-list" aria-label="Símbolos das camadas">
+        {camadas.filter(({ nome }) => contagemPorCamada.get(nome)).map(({ nome, simbolo, cor }) => (
+          <li key={nome} className="legend-row">
+            <IconeCamada nome={nome} />
+            <span className="layer-name">{nome}</span>
+            <span className="legend-shape">{formas[simbolo]}</span>
+            <span className={'layer-symbol ' + simbolo} style={{ color: cor }} aria-hidden="true" />
+          </li>
         ))}
-        <li><span className="layer-symbol recorte" aria-hidden="true" />Recorte da prancha</li>
-        <li><span className="layer-symbol limite" aria-hidden="true" />Contorno aproximado</li>
       </ul>
-      <div className="legend-decades">
+      <section className="legend-limits">
+        <h3>Limites</h3>
+        <ul className="legend-list">
+          <li>Recorte da prancha<span className="layer-symbol recorte" aria-hidden="true" /></li>
+          <li>Contorno aproximado<span className="layer-symbol limite" aria-hidden="true" /></li>
+        </ul>
+      </section>
+      <section className="legend-decades">
         <h3>Décadas de implantação</h3>
         <ul className="legend-list">
           {Object.entries(coresPorDecada).map(([ano, cor]) => (
             <li key={ano}><span className="layer-symbol area" style={{ color: cor }} aria-hidden="true" />Anos {ano}</li>
           ))}
         </ul>
-        <p>Cores indicativas enquanto a legenda da prancha está em validação.</p>
-      </div>
+        <p className="panel-note"><Info size={16} aria-hidden="true" />As cores dos conjuntos são provisórias até a validação da legenda da prancha.</p>
+      </section>
     </>
   )
 }
@@ -112,9 +172,18 @@ function Fontes({ fontes }: { fontes: Fonte[] }) {
     <details className="feature-sources">
       <summary>Fontes cartográficas <ChevronDown size={16} aria-hidden="true" /></summary>
       <ul>{fontes.map((fonte) => (
-        <li key={fonte.url}><a href={linkDaFonte(fonte)} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={13} aria-hidden="true" /></a></li>
+        <li key={fonte.url}><a href={linkDaFonte(fonte)} target="_blank" rel="noreferrer">{fonte.nome}<ExternalLink size={16} aria-hidden="true" /></a></li>
       ))}</ul>
     </details>
+  )
+}
+
+function DadoLocal({ icone: Icone, titulo, valor }: { icone: LucideIcon; titulo: string; valor: string }) {
+  return (
+    <div className="feature-row">
+      <dt><Icone size={18} aria-hidden="true" />{titulo}</dt>
+      <dd>{valor}</dd>
+    </div>
   )
 }
 
@@ -126,20 +195,30 @@ export function Ficha({ selecionado, feicao }: { selecionado: Lugar; feicao?: Fe
     : [])
   return (
     <article className="feature-detail" aria-labelledby="titulo-consulta">
-      {item?.status_validacao === "validar_contorno" && (
-        <p className="approximation"><Info size={15} aria-hidden="true" />Contorno aproximado</p>
+      {item?.status_validacao === 'validar_contorno' && (
+        <p className="approximation"><span className="layer-symbol limite" aria-hidden="true" />Contorno aproximado</p>
+      )}
+      {(item?.ano_implantacao || item?.programa) && (
+        <dl className="housing-summary">
+          {item.ano_implantacao && (
+            <div>
+              <dt>Implantação</dt>
+              <dd>{item.ano_implantacao} · Anos {obterDecada(item.ano_implantacao)}</dd>
+            </div>
+          )}
+          {item.programa && <div><dt>Programa</dt><dd>{item.programa}</dd></div>}
+        </dl>
       )}
       <dl className="feature-info">
-        {item?.endereco && <><dt>Endereço</dt><dd>{item.endereco}</dd></>}
-        {item?.ano_implantacao && <><dt>Implantação</dt><dd>{item.ano_implantacao} · Anos {obterDecada(item.ano_implantacao)}</dd></>}
-        {item?.programa && <><dt>Programa</dt><dd>{item.programa}</dd></>}
-        {item?.numero_prancha && <><dt>Número na prancha</dt><dd>{item.numero_prancha}</dd></>}
-        {item?.escopo_geometria && <><dt>Trecho</dt><dd>{item.escopo_geometria}</dd></>}
+        {item?.endereco && <DadoLocal icone={MapPin} titulo="Endereço" valor={item.endereco} />}
+        {item?.numero_prancha && <DadoLocal icone={Hash} titulo="Número na prancha" valor={String(item.numero_prancha)} />}
+        {item?.escopo_geometria && <DadoLocal icone={Route} titulo="Trecho" valor={item.escopo_geometria} />}
         {selecionado.dentro_recorte_prancha !== undefined && (
-          <><dt>Cobertura</dt><dd>{selecionado.dentro_recorte_prancha ? "No recorte da prancha" : "Fora do recorte da prancha"}</dd></>
+          <DadoLocal icone={ScanLine} titulo="Cobertura"
+            valor={selecionado.dentro_recorte_prancha ? 'No recorte da prancha' : 'Fora do recorte da prancha'} />
         )}
-        <dt>Precisão da localização</dt>
-        <dd>{item?.precisao ?? 'Ponto de referência do índice de busca.'}</dd>
+        <DadoLocal icone={LocateFixed} titulo="Precisão da localização"
+          valor={item?.precisao ?? 'Ponto de referência do índice de busca.'} />
       </dl>
       {fontes.length > 0 && <Fontes fontes={fontes} />}
     </article>
@@ -165,17 +244,15 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
   const conteudo = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (conteudo.current) conteudo.current.scrollTop = 0
-  }, [aba, selecionado])
+  }, [aba, selecionado, expandido])
 
-  const titulo = aba === 'legenda' ? 'Legenda' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
-  const Icone = aba === 'legenda' ? BookOpen : aba === 'local' ? MapPin : Layers3
+  const titulo = aba === 'legenda' ? 'Legenda do mapa' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
   const Titulo = movel ? Drawer.Title : Dialog.Title
   const Descricao = movel ? Drawer.Description : Dialog.Description
   const Fechar = movel ? Drawer.Close : Dialog.Close
   const cabecalho = (
     <div className="panel-header">
       <div className="panel-heading">
-        <span className="panel-icon"><Icone size={19} aria-hidden="true" /></span>
         <Titulo key={titulo} ref={onTitulo} id="titulo-consulta" tabIndex={-1}>{titulo}</Titulo>
         <div className="panel-actions">
           {movel && aba === "local" && (
@@ -185,17 +262,22 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
             </button>
           )}
           <Fechar className="icon-button" aria-label={movel ? "Ocultar painel" : aba === "local" ? "Fechar ficha" : "Fechar painel"}>
-            <X size={17} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </Fechar>
         </div>
       </div>
-      {aba === "camadas" && <Descricao>Amostra da prancha e locais de referência fora do recorte.</Descricao>}
-      {aba === "local" && <Descricao>{selecionado?.tipo}</Descricao>}
+      {aba === 'local' ? (
+        <Descricao className="feature-type">
+          {feicao ? <IconeCamada nome={feicao.properties.categoria} /> : <MapPin size={18} aria-hidden="true" />}
+          {feicao && feicao.properties.categoria !== selecionado?.tipo && feicao.properties.categoria + ' · '}
+          {selecionado?.tipo}
+        </Descricao>
+      ) : <Descricao>Amostra da prancha e referências do entorno.</Descricao>}
     </div>
   )
   const mudarAbertura = (valor: boolean) => { if (!valor) onFechar() }
   const painel = aba === 'local' && selecionado
-    ? <Ficha selecionado={selecionado} feicao={feicao} />
+    ? <Ficha key={selecionado.id} selecionado={selecionado} feicao={feicao} />
     : aba === 'legenda' ? <Legenda /> : (
       <ControlesCamadas visiveis={visiveis} onAlternar={onAlternar}
         filtros={filtros} onFiltros={onFiltros} quantidade={quantidade} />
@@ -213,7 +295,8 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
               initialFocus={false} finalFocus={false}>
               <div className="drawer-handle" aria-hidden="true"><span /></div>
               {cabecalho}
-              <Drawer.Content id="conteudo-consulta" ref={conteudo} className="panel-body">{painel}</Drawer.Content>
+              <Drawer.Content id="conteudo-consulta" ref={conteudo} className="panel-body"
+                tabIndex={aba === 'camadas' ? undefined : 0}>{painel}</Drawer.Content>
             </Drawer.Popup>
           </Drawer.Viewport>
         </Drawer.Portal>
@@ -226,7 +309,8 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
       <Dialog.Portal>
         <Dialog.Popup id="painel-consulta" className="inspector sheet" initialFocus={false} finalFocus={false}>
           {cabecalho}
-          <div id="conteudo-consulta" ref={conteudo} className="panel-body">{painel}</div>
+          <div id="conteudo-consulta" ref={conteudo} className="panel-body"
+            tabIndex={aba === 'camadas' ? undefined : 0}>{painel}</div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

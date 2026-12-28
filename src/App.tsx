@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BookOpen, ChevronsUpDown, Layers3, MapPin, Search } from 'lucide-react'
+import { BookOpen, ChevronDown, Layers3, MapPin, Search } from 'lucide-react'
 import Mapa from './mapa/Mapa'
 import type { Foco } from './mapa/Mapa'
 import type { Aba } from './mapa/Painel'
@@ -37,7 +37,7 @@ export default function App() {
     requestAnimationFrame(() => elemento.focus({ preventScroll: true }))
   }, [])
   const fracao = aba === 'local' && !fichaExpandida ? gavetaCompacta : gavetaExpandida
-  const alturaSobreMapa = movel && painelAberto ? Math.ceil(altura * fracao) + 22 : 0
+  const alturaSobreMapa = movel && painelAberto ? Math.ceil(altura * fracao) : 0
   const feicaoSelecionada = selecionado?.feicao_id ? feicoesPorId.get(selecionado.feicao_id) : undefined
   const feicoesVisiveis = useMemo(() => feicoes.filter((item) => exibirFeicao(item, visiveis, filtros)), [visiveis, filtros])
 
@@ -107,14 +107,14 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="app-brand">
-          <img src="/marca.svg" width={32} height={32} alt="" />
+          <img src="/arqhab.png" width={72} height={72} fetchPriority="low" alt="ARQ HAB" />
           <div><h1>Mapa UNESP</h1><p>Bauru, SP</p></div>
         </div>
         <Suspense fallback={
           <div className="combobox-input" role="status">
             <Search size={17} aria-hidden="true" />
             <span className="combo-loading">Carregando busca…</span>
-            <span className="icon-button combo-trigger" aria-hidden="true"><ChevronsUpDown size={15} /></span>
+            <span className="icon-button combo-trigger" aria-hidden="true"><ChevronDown size={17} /></span>
           </div>
         }>
           <Busca onSelecionar={abrirLocal} />
@@ -122,16 +122,16 @@ export default function App() {
         <div className="consult-actions" role="group" aria-label="Controles da consulta">
           <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
             aria-expanded={painelAberto && aba === "camadas"} onClick={(event) => alternarPainel("camadas", event.currentTarget)}>
-            <Layers3 size={17} aria-hidden="true" /> Camadas
+            <Layers3 size={18} aria-hidden="true" /> Camadas
           </button>
           <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
             aria-expanded={painelAberto && aba === "legenda"} onClick={(event) => alternarPainel("legenda", event.currentTarget)}>
-            <BookOpen size={17} aria-hidden="true" /> Legenda
+            <BookOpen size={18} aria-hidden="true" /> Legenda
           </button>
           {selecionado && (
             <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
               aria-expanded={painelAberto && aba === "local"} onClick={(event) => alternarPainel("local", event.currentTarget)}>
-              <MapPin size={16} aria-hidden="true" /> Ficha
+              <MapPin size={18} aria-hidden="true" /> Ficha
             </button>
           )}
         </div>

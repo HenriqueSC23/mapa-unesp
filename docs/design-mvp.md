@@ -2,6 +2,18 @@
 
 O mapa é a área principal de trabalho. A interface deve ajudar a pessoa a encontrar um lugar, entender as camadas e registrar um ponto sem perder o contexto geográfico. A direção proposta é a de um atlas de campo, com superfícies neutras, tipografia legível e cor reservada à cartografia, à seleção e às ações.
 
+## Identidade ARQ HAB
+
+A marca fornecida pela disciplina ocupa o canto esquerdo do cabeçalho e identifica a aba do navegador. A interface usa DM Sans, fonte geométrica servida localmente. Os títulos e as ações usam pesos mais fortes. Os textos secundários usam cinza quente sobre fundo claro.
+
+O laranja da marca (`#fc5100`) sublinha a aba ativa. Os interruptores usam um tom mais escuro (`#e84900`), com marca de seleção e mudança de posição para indicar visibilidade. Textos de ação e foco usam `#ab3600`. As categorias mantêm as cores cartográficas e os símbolos da legenda.
+
+No painel, alinhar títulos, descrições e controles à mesma margem de 24 px no computador e 18 px no celular. As divisórias das seções ocupam toda a largura. Cada linha de visibilidade pode ser acionada por inteiro. Os filtros de década e programa usam Select da Base UI com rótulo persistente, valor e indicação da opção selecionada. Escape fecha a lista e devolve o foco ao filtro.
+
+Na legenda, repetir a ordem e os ícones de Camadas. Mostrar a forma no mapa com seu nome e uma amostra gráfica. Agrupar os limites e as décadas em seções próprias. O traçado de contorno aproximado também identifica essa condição na ficha.
+
+Na ficha, mostrar a categoria e o tipo abaixo do nome quando disponíveis. Destacar implantação e programa dos conjuntos, ou o endereço ou trecho dos demais locais. Manter cobertura, precisão e fontes legíveis em linhas próprias. No celular, abrir com um resumo e permitir expandir para consultar todos os dados e links.
+
 ## Estrutura das telas
 
 | Tela | No celular | No computador |

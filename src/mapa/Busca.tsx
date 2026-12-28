@@ -1,6 +1,6 @@
 import { Combobox } from '@base-ui/react/combobox'
 import { useMemo, useRef, useState } from 'react'
-import { Building2, Check, ChevronsUpDown, MapPin, Route, Search, X } from 'lucide-react'
+import { Building2, Check, ChevronDown, MapPin, Route, Search, X } from 'lucide-react'
 import { buscarLugares, carregarIndiceUrbano, lugaresDaPrancha, prepararBusca } from './dados'
 import type { Lugar } from './dados'
 
@@ -35,9 +35,9 @@ export default function Busca({ onSelecionar }: { onSelecionar: (lugar: Lugar, o
         }}>
         <div className="combobox-input">
           <Search size={17} aria-hidden="true" />
-          <Combobox.Input ref={campo} id="busca-lugar" placeholder="Buscar rua, bairro ou equipamento" />
+          <Combobox.Input ref={campo} id="busca-lugar" placeholder="Buscar rua, bairro ou local" />
           <Combobox.Clear className="icon-button combo-clear" aria-label="Limpar busca"><X size={15} aria-hidden="true" /></Combobox.Clear>
-          <Combobox.Trigger className="icon-button combo-trigger" aria-label="Mostrar sugestões"><ChevronsUpDown size={15} aria-hidden="true" /></Combobox.Trigger>
+          <Combobox.Trigger className="icon-button combo-trigger" aria-label="Mostrar sugestões"><ChevronDown size={17} aria-hidden="true" /></Combobox.Trigger>
         </div>
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={5} className="combobox-positioner">

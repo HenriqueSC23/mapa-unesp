@@ -35,3 +35,27 @@ A entrada com CSS é de 133 KB gzip, a busca e seu módulo compartilhado acresce
 ## Situação da etapa
 
 **Etapa aprovada em 18/12/2026.** Henrique aprovou o visual da consulta. As três rodadas de desempenho cumpriram as metas. Foram executados `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e -- --workers=2` e `npm audit --audit-level=high` com sucesso. O próximo passo é preparar o Supabase e validar suas permissões.
+
+## Revisão visual ARQ HAB
+
+Revisão local sobre `2a2670c`, com Node.js 24.11.1, Vite 8.4.4 e entrada de produção `index-BRz1dFbu.js`. A marca, a tipografia e os padrões do painel estão na [referência de design](design-mvp.md). A aprovação anterior se refere à versão de 18/12. O novo visual fica disponível para avaliação de Henrique.
+
+Passaram a verificação de tipos, lint, build, 6 testes unitários e 24 testes de navegador nos três perfis. A auditoria de dependências reportou zero vulnerabilidades. A conferência visual com mapa real cobriu 360 × 800, 390 × 844 e 1440 × 900, além de 720 × 450 para avaliar o espaço disponível com ampliação. Foram conferidos o alinhamento das divisórias, a seleção e remoção de filtros, o painel de pendências e o espaço dos controles acima da gaveta. O axe também verificou o menu de programa aberto em 360 e 1440 px, sem violações nos critérios automatizados de WCAG 2.0 e 2.1 A e AA.
+
+Com o perfil móvel de laboratório descrito acima, o Lighthouse 13.9.0 registrou os resultados da tabela. As medianas foram 1,69 s de LCP e 2,65 s até completar o mapa-base.
+
+| Rodada | LCP | Mapa-base completo | CLS | TBT |
+| --- | --- | --- | --- | --- |
+| 1 | 1,89 s | 2,82 s | 0,00012 | 0 ms |
+| 2 | 1,69 s | 2,64 s | 0,00012 | 0 ms |
+| 3 | 1,68 s | 2,65 s | 0,00012 | 0 ms |
+
+A entrada móvel com busca totalizou 183 KB de JS e CSS em gzip. O painel acrescenta 24 KB ao abrir. A fonte local ocupa 36 KB e a imagem fornecida da marca, 135 KB. Os controles usam a Base UI e o Lucide já presentes no projeto.
+
+## Legenda e ficha de local
+
+Após a aprovação do painel de camadas, a legenda e a ficha receberam o mesmo padrão visual. Na build local `index-BBeoIwYl.js`, passaram tipos, lint, build, 6 testes unitários e 27 testes Playwright. O novo cenário percorre a legenda por teclado, retorna ao mapa, abre o Hospital Manoel de Abreu por clique e consulta suas fontes.
+
+A conferência com mapa real cobriu 360 × 800, 390 × 844 e 1440 × 900, com verificações adicionais em 320 × 640 e 720 × 450. A legenda e a ficha com fontes abertas passaram na verificação automatizada do axe em 360 e 1440 px. Uma correção permitiu focar o conteúdo rolável da legenda pelo teclado. No celular, a ficha compacta limita a rolagem ao espaço visível e a ficha expandida dá acesso aos dados completos.
+
+No mesmo perfil móvel e com o Lighthouse 13.9.0, as três rodadas tiveram LCP de 1,565 s, 1,596 s e 1,650 s. O mapa completou em 2,52 s, 2,73 s e 2,61 s. O CLS foi 0,00012 e o TBT foi 0 ms nas três rodadas. A entrada com busca somou 183 KB de JS e CSS em gzip e o painel acrescentou 24,34 KB.
