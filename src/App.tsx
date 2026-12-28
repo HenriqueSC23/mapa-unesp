@@ -1,13 +1,15 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BookOpen, ChevronDown, Layers3, MapPin, Search } from 'lucide-react'
+import { BookOpen, ChevronDown, Layers3, MapPin, Plus, Search } from 'lucide-react'
 import Mapa from './mapa/Mapa'
 import type { Foco } from './mapa/Mapa'
 import type { Aba } from './mapa/Painel'
 import { camadasIniciais, exibirFeicao, feicoes, feicoesPorId, gavetaCompacta, gavetaExpandida, lugaresDaPrancha } from './mapa/dados'
-import type { Categoria, Feicao, FiltrosHabitacao, Lugar } from './mapa/dados'
+import type { Categoria, Coordenadas, Feicao, FiltrosHabitacao, Lugar } from './mapa/dados'
+import type { EtapaCadastro } from './cadastro/Cadastro'
 
 const Busca = lazy(() => import('./mapa/Busca'))
 const Painel = lazy(() => import('./mapa/Painel'))
+const Cadastro = lazy(() => import('./cadastro/Cadastro'))
 
 const filtrosIniciais: FiltrosHabitacao = { decada: '', programa: '' }
 const consultaEstreita = '(max-width: 760px)'
@@ -29,14 +31,22 @@ export default function App() {
   const [filtros, setFiltros] = useState<FiltrosHabitacao>(filtrosIniciais)
   const [selecionado, setSelecionado] = useState<Lugar | null>(null)
   const [foco, setFoco] = useState<Foco>({ tipo: 'inicio' })
+  const [cadastrando, setCadastrando] = useState(false)
+  const [etapaCadastro, setEtapaCadastro] = useState<EtapaCadastro>('posicao')
+  const [sairCadastro, setSairCadastro] = useState(false)
+  const [pino, setPino] = useState<Coordenadas>([-49.1004, -22.3163])
   const retorno = useRef<HTMLElement | SVGElement | null>(null)
   const moverFoco = useRef(false)
   const receberTitulo = useCallback((elemento: HTMLHeadingElement | null) => {
     if (!elemento || !moverFoco.current) return
     moverFoco.current = false
-    requestAnimationFrame(() => elemento.focus({ preventScroll: true }))
+    const focoAnterior = document.activeElement
+    requestAnimationFrame(() => {
+      if (elemento.isConnected && document.activeElement === focoAnterior) elemento.focus({ preventScroll: true })
+    })
   }, [])
-  const fracao = aba === 'local' && !fichaExpandida ? gavetaCompacta : gavetaExpandida
+  const compactoCadastro = cadastrando && etapaCadastro === 'posicao'
+  const fracao = compactoCadastro || (aba === 'local' && !fichaExpandida) ? gavetaCompacta : gavetaExpandida
   const alturaSobreMapa = movel && painelAberto ? Math.ceil(altura * fracao) : 0
   const feicaoSelecionada = selecionado?.feicao_id ? feicoesPorId.get(selecionado.feicao_id) : undefined
   const feicoesVisiveis = useMemo(() => feicoes.filter((item) => exibirFeicao(item, visiveis, filtros)), [visiveis, filtros])
@@ -59,6 +69,11 @@ export default function App() {
   }
 
   function fecharPainel() {
+    if (cadastrando) {
+      if (etapaCadastro === 'sucesso') encerrarCadastro()
+      else setSairCadastro(true)
+      return
+    }
     moverFoco.current = false
     setPainelAberto(false)
     restaurarFoco()
@@ -82,6 +97,10 @@ export default function App() {
   }
 
   function abrirLocal(lugar: Lugar, origem: HTMLElement | SVGElement | null, veioDoMapa = false) {
+    if (cadastrando) {
+      definirPosicao(lugar.coordenadas)
+      return
+    }
     const feicao = lugar.feicao_id ? feicoesPorId.get(lugar.feicao_id) : undefined
     if (feicao) {
       const { categoria } = feicao.properties
@@ -103,6 +122,36 @@ export default function App() {
     setFoco({ tipo: 'recorte' })
   }
 
+  function definirPosicao(coordenadas: Coordenadas) {
+    setPino(coordenadas)
+    setFoco({ tipo: 'pino', coordenadas })
+  }
+
+  function iniciarCadastro(origem: HTMLElement) {
+    const coordenadas = selecionado?.coordenadas ?? pino
+    setPino(coordenadas)
+    setEtapaCadastro('posicao')
+    setSairCadastro(false)
+    setCadastrando(true)
+    setFoco({ tipo: 'pino', coordenadas })
+    abrirAba('cadastro', origem)
+  }
+
+  function mudarEtapa(etapa: EtapaCadastro) {
+    moverFoco.current = true
+    setEtapaCadastro(etapa)
+    setFoco({ tipo: 'pino', coordenadas: pino })
+    document.getElementById('conteudo-consulta')?.scrollTo(0, 0)
+  }
+
+  function encerrarCadastro() {
+    setCadastrando(false)
+    setPainelAberto(false)
+    setSairCadastro(false)
+    setAba('camadas')
+    requestAnimationFrame(restaurarFoco)
+  }
+
   return (
     <div className="app">
       <header className="app-header">
@@ -117,27 +166,33 @@ export default function App() {
             <span className="icon-button combo-trigger" aria-hidden="true"><ChevronDown size={17} /></span>
           </div>
         }>
-          <Busca onSelecionar={abrirLocal} />
+          <Busca onSelecionar={abrirLocal} desativada={cadastrando && etapaCadastro !== 'posicao'} />
         </Suspense>
         <div className="consult-actions" role="group" aria-label="Controles da consulta">
-          <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
+          <button type="button" className="toolbar-button" disabled={cadastrando} aria-controls={painelAberto ? "painel-consulta" : undefined}
             aria-expanded={painelAberto && aba === "camadas"} onClick={(event) => alternarPainel("camadas", event.currentTarget)}>
             <Layers3 size={18} aria-hidden="true" /> Camadas
           </button>
-          <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
+          <button type="button" className="toolbar-button" disabled={cadastrando} aria-controls={painelAberto ? "painel-consulta" : undefined}
             aria-expanded={painelAberto && aba === "legenda"} onClick={(event) => alternarPainel("legenda", event.currentTarget)}>
             <BookOpen size={18} aria-hidden="true" /> Legenda
           </button>
-          {selecionado && (
+          {selecionado && !cadastrando && (
             <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
               aria-expanded={painelAberto && aba === "local"} onClick={(event) => alternarPainel("local", event.currentTarget)}>
               <MapPin size={18} aria-hidden="true" /> Ficha
             </button>
           )}
+          <button type="button" id="adicionar-ponto" className="add-point-button" aria-label="Adicionar ponto" disabled={cadastrando}
+            onClick={(event) => iniciarCadastro(event.currentTarget)}>
+            <Plus size={19} aria-hidden="true" /><span>Adicionar ponto</span>
+          </button>
         </div>
       </header>
       <main className={"workspace" + (painelAberto ? " workspace-open" : "")} aria-label="Consulta cartográfica">
         <Mapa feicoes={feicoesVisiveis} foco={foco} selecionado={selecionado}
+          pino={cadastrando ? pino : null} ajustandoPino={compactoCadastro}
+          onPino={setPino}
           alturaSobreMapa={alturaSobreMapa} onSelecionar={selecionarFeicao}
           onRecorte={mostrarRecorte} onRecentrar={() => setFoco({ tipo: "inicio" })} />
         <Suspense fallback={null}>
@@ -145,7 +200,13 @@ export default function App() {
             <Painel movel={movel} aba={aba} selecionado={selecionado} feicao={feicaoSelecionada}
               expandido={fichaExpandida} onExpandir={setFichaExpandida} onFechar={fecharPainel}
               onTitulo={receberTitulo} visiveis={visiveis} onAlternar={alternarCamada}
-              filtros={filtros} onFiltros={setFiltros} quantidade={feicoesVisiveis.length} />
+              filtros={filtros} onFiltros={setFiltros} quantidade={feicoesVisiveis.length}
+              tituloCadastro={compactoCadastro ? 'Marcar local' : etapaCadastro === 'sucesso' ? 'Cadastro concluído' : 'Novo registro'}
+              compactoCadastro={compactoCadastro}>
+              {cadastrando && <Cadastro pino={pino} etapa={etapaCadastro} sair={sairCadastro}
+                onEtapa={mudarEtapa} onPosicao={definirPosicao} onFechar={encerrarCadastro}
+                onContinuar={() => setSairCadastro(false)} />}
+            </Painel>
           )}
         </Suspense>
       </main>

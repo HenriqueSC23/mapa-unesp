@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:permissoes": "node --test supabase/tests/permissoes.test.mjs"
+    "test:permissoes": "node --test supabase/tests/permissoes.test.mjs",
+    "test:cadastro": "playwright test --config playwright.cadastro.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

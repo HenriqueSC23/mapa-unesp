@@ -30,3 +30,5 @@ npm run build
 npx playwright install chromium webkit
 npm run test:e2e
 ```
+
+Para o cadastro de campo, configure o Supabase local conforme o [resumo do setor](supabase/README.md). Com os serviços iniciados, `npm run test:cadastro` verifica os envios pelo navegador.

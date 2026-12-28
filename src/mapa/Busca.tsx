@@ -4,7 +4,10 @@ import { Building2, Check, ChevronDown, MapPin, Route, Search, X } from 'lucide-
 import { buscarLugares, carregarIndiceUrbano, lugaresDaPrancha, prepararBusca } from './dados'
 import type { Lugar } from './dados'
 
-export default function Busca({ onSelecionar }: { onSelecionar: (lugar: Lugar, origem: HTMLInputElement | null) => void }) {
+export default function Busca({ onSelecionar, desativada = false }: {
+  onSelecionar: (lugar: Lugar, origem: HTMLInputElement | null) => void
+  desativada?: boolean
+}) {
   const [consulta, setConsulta] = useState('')
   const [selecionado, setSelecionado] = useState<Lugar | null>(null)
   const [estado, setEstado] = useState<'inicial' | 'carregando' | 'pronto' | 'falhou'>('inicial')
@@ -25,7 +28,7 @@ export default function Busca({ onSelecionar }: { onSelecionar: (lugar: Lugar, o
   return (
     <div className="search-form" role="search" aria-label="Buscar em Bauru">
       <label className="sr-only" htmlFor="busca-lugar">Buscar no mapa</label>
-      <Combobox.Root items={resultados} filter={null} value={selecionado} inputValue={consulta}
+      <Combobox.Root disabled={desativada} items={resultados} filter={null} value={selecionado} inputValue={consulta}
         itemToStringLabel={(lugar) => lugar.nome} isItemEqualToValue={(a, b) => a.id === b.id}
         onInputValueChange={(texto) => setConsulta(texto)}
         onOpenChange={(aberto) => { if (aberto) prepararIndice() }}

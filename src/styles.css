@@ -32,8 +32,8 @@ body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button, a { touch-action: manipulation; }
-button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+button, a, input, textarea, select, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -65,6 +65,22 @@ svg { flex: none; }
 .app-brand h1 { margin: 0; font-size: 19px; font-weight: 780; line-height: 1.15; letter-spacing: -.04em; }
 .app-brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; font-weight: 500; }
 .consult-actions { display: flex; align-self: stretch; justify-content: end; gap: 18px; }
+.add-point-button {
+  align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px;
+  font-size: 13px; font-weight: 650; color: white; background: var(--accent-ink); white-space: nowrap;
+}
+.registration-pin { background: transparent; }
+.registration-pin span {
+  display: block; width: 30px; height: 30px;
+  background: var(--accent-ink); border: 3px solid white;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  box-shadow: 0 2px 6px #25110066;
+}
+.registration-pin span::after {
+  content: ''; position: absolute; inset: 6px; background: white; border-radius: 50%;
+}
+.registration-pin:focus-visible { outline: 3px solid var(--ring); outline-offset: 5px; }
 .toolbar-button, .recorte-button {
   display: inline-flex;
   min-height: 44px;
@@ -620,6 +636,8 @@ details[open] summary svg { transform: rotate(180deg); }
   .combobox-input { gap: 8px; padding-left: 11px; }
   .combobox-input input { font-size: 16px; }
   .consult-actions { gap: 4px; margin-right: 8px; }
+  .add-point-button { margin-left: 3px; padding-inline: 10px; }
+  .add-point-button span { display: none; }
   .toolbar-button { flex-direction: column; min-width: 44px; padding: 0 5px; gap: 3px; font-size: 11px; }
   .toolbar-button[aria-expanded="true"]::after { height: 2px; }
   .workspace-open { padding-left: 0; }

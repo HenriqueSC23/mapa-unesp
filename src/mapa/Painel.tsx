@@ -7,12 +7,13 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import {
   camadaDe, camadas, contagemPorCamada, coresPorDecada, gavetaCompacta, gavetaExpandida, linkDaFonte, obterDecada,
 } from './dados'
 import type { Categoria, Feicao, FiltrosHabitacao, Fonte, Lugar } from './dados'
 
-export type Aba = 'camadas' | 'legenda' | 'local'
+export type Aba = 'camadas' | 'legenda' | 'local' | 'cadastro'
 const alturasGaveta = [gavetaCompacta, gavetaExpandida]
 const iconesCamadas: Partial<Record<Categoria, LucideIcon>> = {
   Habitação: House,
@@ -51,18 +52,21 @@ function CamadaControle({ nome, marcada, onAlternar }: {
   )
 }
 
-function FiltroHabitacao({ id, titulo, opcoes, valor, onAlterar }: {
+export function CampoSelect({ id, titulo, opcoes, valor, onAlterar, erro, desativado }: {
   id: string
   titulo: string
   opcoes: { value: string; label: string }[]
   valor: string
   onAlterar: (valor: string) => void
+  erro?: string
+  desativado?: boolean
 }) {
   return (
     <div className="housing-field">
-      <Select.Root items={opcoes} value={valor} onValueChange={(novo) => onAlterar(novo ?? '')}>
+      <Select.Root items={opcoes} value={valor} disabled={desativado} onValueChange={(novo) => onAlterar(novo ?? '')}>
         <Select.Label className="filter-label">{titulo}</Select.Label>
-        <Select.Trigger id={id} className="filter-trigger" data-filtrado={!!valor}>
+        <Select.Trigger id={id} className="filter-trigger" data-filtrado={!!valor}
+          aria-invalid={Boolean(erro)} aria-describedby={erro ? id + '-erro' : undefined}>
           <Select.Value />
           <Select.Icon><ChevronDown size={16} aria-hidden="true" /></Select.Icon>
         </Select.Trigger>
@@ -81,6 +85,7 @@ function FiltroHabitacao({ id, titulo, opcoes, valor, onAlterar }: {
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
+      {erro && <span id={id + '-erro'} className="field-error">{erro}</span>}
     </div>
   )
 }
@@ -105,9 +110,9 @@ export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, qua
       </div>
       <div className="housing-filters" role="group" aria-labelledby="titulo-filtros">
         <h3 id="titulo-filtros">Filtros de habitação</h3>
-        <FiltroHabitacao id="filtro-decada" titulo="Década" opcoes={decadas} valor={filtros.decada}
+        <CampoSelect id="filtro-decada" titulo="Década" opcoes={decadas} valor={filtros.decada}
           onAlterar={(decada) => onFiltros({ ...filtros, decada })} />
-        <FiltroHabitacao id="filtro-programa" titulo="Programa" opcoes={programas} valor={filtros.programa}
+        <CampoSelect id="filtro-programa" titulo="Programa" opcoes={programas} valor={filtros.programa}
           onAlterar={(programa) => onFiltros({ ...filtros, programa })} />
       </div>
       {(filtros.decada || filtros.programa) && (
@@ -226,7 +231,7 @@ export function Ficha({ selecionado, feicao }: { selecionado: Lugar; feicao?: Fe
 }
 
 export default function Painel({ movel, aba, selecionado, feicao, expandido, onExpandir, onFechar,
-  onTitulo, visiveis, onAlternar, filtros, onFiltros, quantidade }: {
+  onTitulo, visiveis, onAlternar, filtros, onFiltros, quantidade, children, tituloCadastro, compactoCadastro }: {
   movel: boolean
   aba: Aba
   selecionado: Lugar | null
@@ -240,13 +245,16 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
   filtros: FiltrosHabitacao
   onFiltros: (filtros: FiltrosHabitacao) => void
   quantidade: number
+  children?: ReactNode
+  tituloCadastro?: string
+  compactoCadastro?: boolean
 }) {
   const conteudo = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (conteudo.current) conteudo.current.scrollTop = 0
   }, [aba, selecionado, expandido])
 
-  const titulo = aba === 'legenda' ? 'Legenda do mapa' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
+  const titulo = aba === 'cadastro' ? tituloCadastro : aba === 'legenda' ? 'Legenda do mapa' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
   const Titulo = movel ? Drawer.Title : Dialog.Title
   const Descricao = movel ? Drawer.Description : Dialog.Description
   const Fechar = movel ? Drawer.Close : Dialog.Close
@@ -272,11 +280,11 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
           {feicao && feicao.properties.categoria !== selecionado?.tipo && feicao.properties.categoria + ' · '}
           {selecionado?.tipo}
         </Descricao>
-      ) : <Descricao>Amostra da prancha e referências do entorno.</Descricao>}
+      ) : <Descricao>{aba === 'cadastro' ? 'Contribuição de campo · Bauru, SP' : 'Amostra da prancha e referências do entorno.'}</Descricao>}
     </div>
   )
   const mudarAbertura = (valor: boolean) => { if (!valor) onFechar() }
-  const painel = aba === 'local' && selecionado
+  const painel = aba === 'cadastro' ? children : aba === 'local' && selecionado
     ? <Ficha key={selecionado.id} selecionado={selecionado} feicao={feicao} />
     : aba === 'legenda' ? <Legenda /> : (
       <ControlesCamadas visiveis={visiveis} onAlternar={onAlternar}
@@ -284,7 +292,7 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
     )
 
   if (movel) {
-    const compacto = aba === 'local' && !expandido
+    const compacto = aba === 'cadastro' ? Boolean(compactoCadastro) : aba === 'local' && !expandido
     return (
       <Drawer.Root open onOpenChange={mudarAbertura} modal={false} disablePointerDismissal
         snapPoints={alturasGaveta} snapPoint={compacto ? gavetaCompacta : gavetaExpandida}

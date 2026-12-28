@@ -14,6 +14,8 @@ Na legenda, repetir a ordem e os ícones de Camadas. Mostrar a forma no mapa com
 
 Na ficha, mostrar a categoria e o tipo abaixo do nome quando disponíveis. Destacar implantação e programa dos conjuntos, ou o endereço ou trecho dos demais locais. Manter cobertura, precisão e fontes legíveis em linhas próprias. No celular, abrir com um resumo e permitir expandir para consultar todos os dados e links.
 
+O cadastro usa o mesmo painel. Na localização, a gaveta compacta deixa o mapa acessível para mover o pino. Após confirmar o local, a gaveta abre o formulário. O painel mostra campos rotulados, selects personalizados, prévia da foto e andamento do envio. Após uma falha, os dados da tentativa ficam preservados e bloqueados para que a confirmação reutilize o mesmo registro. O fechamento durante o preenchimento pede confirmação.
+
 ## Estrutura das telas
 
 | Tela | No celular | No computador |

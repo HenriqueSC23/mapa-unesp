@@ -44,3 +44,5 @@ jobs:
       - run: npm ci
       - run: npx supabase start -x realtime,edge-runtime,logflare,vector,supavisor,imgproxy,studio,postgres-meta,mailpit > "$RUNNER_TEMP/supabase-local.log" 2>&1
       - run: npm run test:permissoes
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:cadastro -- --workers=2

@@ -10,6 +10,8 @@ test('abre em português, sem rolagem horizontal nem violações automatizadas',
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
+  const camadas = page.getByRole('button', { name: 'Camadas', exact: true })
+  if (await camadas.getAttribute('aria-expanded') === 'true') await expect(page.getByRole('dialog')).toBeVisible()
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(scan.violations).toEqual([])
 })

@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Focus, Minus, Plus, ScanLine } from 'lucide-react'
-import { DomEvent, Path, geoJSON, latLngBounds, point } from 'leaflet'
+import { DomEvent, Path, divIcon, geoJSON, latLngBounds, point } from 'leaflet'
 import type { CSSProperties } from 'react'
 import type { CircleMarker as LeafletCircleMarker, GeoJSON as LeafletGeoJSON } from 'leaflet'
 import type { Feature, FeatureCollection, Geometry, MultiLineString } from 'geojson'
 import referenciaUrl from '../../dados/consulta/referencia-urbana.geojson?url'
 import type { LatLngTuple, LeafletEventHandlerFnMap, PathOptions } from 'leaflet'
-import { CircleMarker, GeoJSON, MapContainer, Pane, Rectangle, ScaleControl, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, GeoJSON, MapContainer, Marker, Pane, Rectangle, ScaleControl, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import {
   camadaDe, coresPorDecada, limitesDaPrancha, limitesDaVista, obterDecada,
 } from './dados'
-import type { Feicao, Lugar } from './dados'
+import type { Coordenadas, Feicao, Lugar } from './dados'
 import 'leaflet/dist/leaflet.css'
 
 const tileUrl = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 export type Foco = { tipo: 'inicio' | 'recorte' } | { tipo: 'lugar'; lugar: Lugar; feicao?: Feicao; manterZoom?: boolean }
+  | { tipo: 'pino'; coordenadas: Coordenadas }
 type ReferenciaUrbana = FeatureCollection<MultiLineString, { classe: string }>
 
 function estiloReferencia(item?: Feature<Geometry, { classe?: string }>): PathOptions {
@@ -41,6 +42,13 @@ function Camera({ foco, alturaSobreMapa }: { foco: Foco; alturaSobreMapa: number
   }, [mapa])
 
   useEffect(() => {
+    if (foco.tipo === 'pino') {
+      const zoom = Math.max(mapa.getZoom(), 15)
+      const rodape = Math.min(alturaSobreMapa, mapa.getSize().y * 0.7)
+      const centro = mapa.project([foco.coordenadas[1], foco.coordenadas[0]], zoom).add(point(0, rodape / 2))
+      mapa.setView(mapa.unproject(centro, zoom), zoom, { animate: false })
+      return
+    }
     if (foco.tipo !== 'lugar') {
       mapa.fitBounds(foco.tipo === 'inicio' ? limitesDaVista : limitesDaPrancha, {
         padding: [20, 28], animate: false,
@@ -65,6 +73,46 @@ function Camera({ foco, alturaSobreMapa }: { foco: Foco; alturaSobreMapa: number
   }, [foco, alturaSobreMapa, mapa])
 
   return null
+}
+
+const iconePino = divIcon({
+  className: 'registration-pin',
+  html: '<span></span>',
+  iconSize: [32, 42],
+  iconAnchor: [16, 42],
+})
+
+function PinoCadastro({ pino, ajustando, onPino }: {
+  pino: Coordenadas; ajustando: boolean; onPino: (pino: Coordenadas) => void
+}) {
+  const marcador = useRef<import('leaflet').Marker>(null)
+  const mapa = useMapEvents({
+    click(event) { if (ajustando) onPino([event.latlng.lng, event.latlng.lat]) },
+  })
+  useEffect(() => {
+    const elemento = marcador.current?.getElement()
+    if (!elemento) return
+    elemento.setAttribute('aria-label', 'Pino do novo registro')
+    const mover = (event: KeyboardEvent) => {
+      const passos: Record<string, [number, number]> = {
+        ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8],
+      }
+      const passo = passos[event.key]
+      if (!ajustando || !passo) return
+      event.preventDefault()
+      event.stopPropagation()
+      const posicao = mapa.latLngToContainerPoint([pino[1], pino[0]]).add(point(...passo))
+      const nova = mapa.containerPointToLatLng(posicao)
+      onPino([nova.lng, nova.lat])
+    }
+    elemento.addEventListener('keydown', mover)
+    return () => elemento.removeEventListener('keydown', mover)
+  }, [mapa, pino, ajustando, onPino])
+  return <Marker ref={marcador} position={[pino[1], pino[0]]} icon={iconePino} draggable={ajustando}
+    eventHandlers={{ dragend: () => {
+      const local = marcador.current?.getLatLng()
+      if (local) onPino([local.lng, local.lat])
+    } }} />
 }
 
 function Controles({ onRecorte, onRecentrar }: { onRecorte: () => void; onRecentrar: () => void }) {
@@ -157,9 +205,13 @@ type MapaProps = {
   onRecentrar: () => void
   onRecorte: () => void
   alturaSobreMapa: number
+  pino?: Coordenadas | null
+  ajustandoPino?: boolean
+  onPino?: (pino: Coordenadas) => void
 }
 
-export default function Mapa({ feicoes, foco, selecionado, alturaSobreMapa, onSelecionar, onRecorte, onRecentrar }: MapaProps) {
+export default function Mapa({ feicoes, foco, selecionado, alturaSobreMapa, onSelecionar, onRecorte, onRecentrar,
+  pino, ajustandoPino = false, onPino }: MapaProps) {
   const [estado, setEstado] = useState<EstadoBase>('carregando')
   const [revisaoTiles, setRevisaoTiles] = useState(0)
   const [referencia, setReferencia] = useState<ReferenciaUrbana | null>(null)
@@ -216,8 +268,13 @@ export default function Mapa({ feicoes, foco, selecionado, alturaSobreMapa, onSe
           pathOptions={{ color: '#365a4c', weight: 1.5, dashArray: '7 6', fill: false, opacity: 0.72 }} />
         {feicoes.map((feicao) => (
           <FeicaoNoMapa key={feicao.id} feicao={feicao} selecionada={selecionado?.feicao_id === feicao.id}
-            onSelecionar={onSelecionar} />
+            onSelecionar={pino ? () => {
+              if (ajustandoPino && onPino && feicao.geometry.type === 'Point') {
+                onPino(feicao.geometry.coordinates as Coordenadas)
+              }
+            } : onSelecionar} />
         ))}
+        {pino && onPino && <PinoCadastro pino={pino} ajustando={ajustandoPino} onPino={onPino} />}
         {selecionado && !selecionado.feicao_id && (
           <CircleMarker center={coordenadasDoPonto(selecionado)} radius={9}
             pathOptions={{ color: '#fff', weight: 2.5, fillColor: '#204b42', fillOpacity: 1 }} />
