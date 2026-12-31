@@ -7,7 +7,7 @@ import { camposVazios, dadosRegistro, exigeObservacao, novoIdRegistro, subcatego
 import type { CamposCadastro } from './regras'
 import { prepararFoto } from './foto'
 import { clienteCadastro, enviarRegistro } from './envio'
-import './cadastro.css'
+import './formulario.css'
 
 export type EtapaCadastro = 'posicao' | 'dados' | 'sucesso'
 const opcoesCategoria = [{ value: '', label: 'Selecione' }, ...camadas.map(({ nome }) => ({ value: nome, label: nome }))]

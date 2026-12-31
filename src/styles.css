@@ -64,7 +64,7 @@ svg { flex: none; }
 .app-brand img { display: block; background: var(--brand); }
 .app-brand h1 { margin: 0; font-size: 19px; font-weight: 780; line-height: 1.15; letter-spacing: -.04em; }
 .app-brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; font-weight: 500; }
-.consult-actions { display: flex; align-self: stretch; justify-content: end; gap: 18px; }
+.consult-actions { display: flex; align-self: stretch; justify-content: end; gap: 12px; }
 .add-point-button {
   align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px;
@@ -577,7 +577,24 @@ details[open] summary svg { transform: rotate(180deg); }
   line-height: 1.5;
   color: var(--muted);
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
+.field-record-origin {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 18px;
+  color: var(--accent-ink); font-size: 13px; font-weight: 600;
+}
+.public-records-state { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 8px; }
+.public-records-state .layers-heading { margin-bottom: 0; align-items: center; }
+.public-records-state .panel-note { margin-top: 0; }
+.record-photo { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 16px; }
+.photo-load-button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px;
+  background: var(--muted-surface); color: var(--accent-ink); border: 1px solid var(--border);
+  border-radius: var(--control-radius); font: inherit; font-size: 14px; font-weight: 600;
+}
+.photo-load-button:hover { background: var(--accent-surface); }
+.record-photo-image { display: block; max-width: 100%; width: 100%; max-height: 360px; object-fit: contain; background: var(--muted-surface); border-radius: 8px; }
+.photo-failure p { color: var(--muted); font-size: 13px; line-height: 1.45; }
 .feature-sources a {
   display: flex;
   align-items: center;
@@ -613,7 +630,8 @@ details[open] summary svg { transform: rotate(180deg); }
 .drawer[data-compacto="true"] .housing-summary { margin-bottom: 0; }
 .drawer[data-compacto="true"] .housing-summary + .feature-info,
 .drawer[data-compacto="true"] .feature-row:nth-child(n + 3),
-.drawer[data-compacto="true"] .feature-sources { display: none; }
+.drawer[data-compacto="true"] .feature-sources,
+.drawer[data-compacto="true"] .record-photo { display: none; }
 
 @media (min-width: 761px) and (max-width: 990px) {
   .app-header { padding-right: 12px; gap: 12px; }
@@ -636,6 +654,9 @@ details[open] summary svg { transform: rotate(180deg); }
   .combobox-input { gap: 8px; padding-left: 11px; }
   .combobox-input input { font-size: 16px; }
   .consult-actions { gap: 4px; margin-right: 8px; }
+  .feature-entry { display: none; }
+  .review-entry span { display: none; }
+  .toolbar-button.review-entry { justify-content: center; }
   .add-point-button { margin-left: 3px; padding-inline: 10px; }
   .add-point-button span { display: none; }
   .toolbar-button { flex-direction: column; min-width: 44px; padding: 0 5px; gap: 3px; font-size: 11px; }

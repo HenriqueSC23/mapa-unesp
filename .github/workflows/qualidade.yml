@@ -46,3 +46,4 @@ jobs:
       - run: npm run test:permissoes
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:cadastro -- --workers=2
+      - run: npm run test:revisao -- --workers=2

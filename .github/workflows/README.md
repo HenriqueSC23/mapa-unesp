@@ -1,3 +1,3 @@
 # Verificações de integração contínua
 
-`qualidade.yml` instala o lockfile, confere tipos e lint, roda os testes unitários, gera a build e executa a suíte Playwright em Chromium e WebKit. O job de permissões inicia o Supabase em Docker, verifica a matriz de acesso e testa cadastro com e sem foto pelo navegador. Tem somente acesso de leitura ao código e usa dados de referência públicos e dados sintéticos.
+`qualidade.yml` instala o lockfile, confere tipos e lint, roda os testes unitários, gera a build e executa a suíte Playwright em Chromium e WebKit. O job de permissões inicia o Supabase em Docker, verifica a matriz de acesso e testa cadastro, revisão e exibição pública pelo navegador. Tem somente acesso de leitura ao código e usa dados de referência públicos e dados sintéticos.

@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import sampleFeatures from '../../dados/etapa-1/amostra-bauru.geojson?raw'
 import samplePlaces from '../../dados/etapa-1/amostra-busca-bauru.json?raw'
+import type { RegistroPublicado } from './registros'
 
 export const camadas = [
   { nome: 'Habitação', cor: '#96632a', simbolo: 'area' },
@@ -32,6 +33,7 @@ export type Propriedades = {
   numero_prancha?: number
   ano_implantacao?: number
   programa?: string
+  registro_campo?: RegistroPublicado
 }
 export type Feicao = Feature<Geometry, Propriedades> & { id: string }
 export type Lugar = {
@@ -91,8 +93,9 @@ export function prepararBusca(lugares: Lugar[]) {
   const nomes = new Set<string>()
   return lugares.flatMap((lugar) => {
     const nome = normalizarBusca(lugar.nome)
-    if (nomes.has(nome)) return []
-    nomes.add(nome)
+    const chave = lugar.id.startsWith('campo-') ? lugar.id : nome
+    if (nomes.has(chave)) return []
+    nomes.add(chave)
     return [{ lugar, nome, alternativas: (lugar.termos_alternativos ?? []).map(normalizarBusca) }]
   })
 }

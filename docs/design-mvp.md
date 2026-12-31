@@ -16,6 +16,8 @@ Na ficha, mostrar a categoria e o tipo abaixo do nome quando disponíveis. Desta
 
 O cadastro usa o mesmo painel. Na localização, a gaveta compacta deixa o mapa acessível para mover o pino. Após confirmar o local, a gaveta abre o formulário. O painel mostra campos rotulados, selects personalizados, prévia da foto e andamento do envio. Após uma falha, os dados da tentativa ficam preservados e bloqueados para que a confirmação reutilize o mesmo registro. O fechamento durante o preenchimento pede confirmação.
 
+A revisão organiza a fila em Pendentes, Aprovados e Rejeitados, com busca por título, atualização e paginação. A ficha reúne a observação, a posição no mapa, a origem e a autoria restrita. A foto abre sob demanda. Aprovar e rejeitar exigem confirmação, e publicar a foto depende de uma opção inicialmente desmarcada. As fichas públicas identificam a contribuição de campo, sua origem e a posição conferida.
+
 ## Estrutura das telas
 
 | Tela | No celular | No computador |

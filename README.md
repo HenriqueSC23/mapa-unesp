@@ -32,3 +32,5 @@ npm run test:e2e
 ```
 
 Para o cadastro de campo, configure o Supabase local conforme o [resumo do setor](supabase/README.md). Com os serviços iniciados, `npm run test:cadastro` verifica os envios pelo navegador.
+
+A revisão fica no botão **Revisão**, com uma conta autorizada pela equipe. `npm run test:revisao` confere aprovação, rejeição e consulta pública usando dados sintéticos locais.

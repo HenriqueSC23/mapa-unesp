@@ -1,29 +1,11 @@
-import { createClient } from '@supabase/supabase-js'
+import { criarClienteSupabase } from '../supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { dadosRegistro } from './regras'
 
 let cliente: SupabaseClient | undefined
 export function clienteCadastro() {
   if (cliente) return cliente
-  const url = import.meta.env.VITE_SUPABASE_URL
-  const chave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  if (!url || !chave) throw new Error('O envio ainda não está disponível. Tente novamente mais tarde.')
-  const endereco = new URL(url)
-  // O celular na mesma rede deve acessar o computador que serve a prévia.
-  if (['127.0.0.1', 'localhost'].includes(endereco.hostname) &&
-      !['127.0.0.1', 'localhost'].includes(window.location.hostname)) {
-    endereco.hostname = window.location.hostname
-  }
-  cliente = createClient(endereco.href, chave, {
-    auth: { detectSessionInUrl: false },
-    global: {
-      fetch: (input, init) => fetch(input, {
-        ...init, signal: init?.signal
-          ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)])
-          : AbortSignal.timeout(15_000),
-      }),
-    },
-  })
+  cliente = criarClienteSupabase()
   return cliente
 }
 

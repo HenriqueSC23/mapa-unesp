@@ -5,7 +5,7 @@ const baseURL = 'http://127.0.0.1:' + port
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: '**/cadastro.spec.ts',
+  testIgnore: ['**/cadastro.spec.ts', '**/revisao.spec.ts'],
   reporter: 'list',
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [

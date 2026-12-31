@@ -1,15 +1,18 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BookOpen, ChevronDown, Layers3, MapPin, Plus, Search } from 'lucide-react'
+import { BookOpen, ChevronDown, Layers3, MapPin, Plus, Search, ShieldCheck } from 'lucide-react'
 import Mapa from './mapa/Mapa'
 import type { Foco } from './mapa/Mapa'
 import type { Aba } from './mapa/Painel'
-import { camadasIniciais, exibirFeicao, feicoes, feicoesPorId, gavetaCompacta, gavetaExpandida, lugaresDaPrancha } from './mapa/dados'
+import { camadas, exibirFeicao, feicoes, gavetaCompacta, gavetaExpandida, lugaresDaPrancha } from './mapa/dados'
+import { usePublicados } from './mapa/usePublicados'
+import { feicaoDoRegistro, lugarDaFeicao } from './mapa/registros'
 import type { Categoria, Coordenadas, Feicao, FiltrosHabitacao, Lugar } from './mapa/dados'
 import type { EtapaCadastro } from './cadastro/Cadastro'
 
 const Busca = lazy(() => import('./mapa/Busca'))
 const Painel = lazy(() => import('./mapa/Painel'))
 const Cadastro = lazy(() => import('./cadastro/Cadastro'))
+const Revisao = lazy(() => import('./revisao/Revisao'))
 
 const filtrosIniciais: FiltrosHabitacao = { decada: '', programa: '' }
 const consultaEstreita = '(max-width: 760px)'
@@ -27,7 +30,7 @@ export default function App() {
   const altura = useSyncExternalStore(observarJanela, alturaJanela)
   const [painelAberto, setPainelAberto] = useState(() => !telaEstreita())
   const [fichaExpandida, setFichaExpandida] = useState(false)
-  const [visiveis, setVisiveis] = useState(() => new Set<Categoria>(camadasIniciais))
+  const [visiveis, setVisiveis] = useState(() => new Set<Categoria>(camadas.map(({ nome }) => nome)))
   const [filtros, setFiltros] = useState<FiltrosHabitacao>(filtrosIniciais)
   const [selecionado, setSelecionado] = useState<Lugar | null>(null)
   const [foco, setFoco] = useState<Foco>({ tipo: 'inicio' })
@@ -35,6 +38,18 @@ export default function App() {
   const [etapaCadastro, setEtapaCadastro] = useState<EtapaCadastro>('posicao')
   const [sairCadastro, setSairCadastro] = useState(false)
   const [pino, setPino] = useState<Coordenadas>([-49.1004, -22.3163])
+  const [pinoRevisao, setPinoRevisao] = useState<Coordenadas | null>(null)
+  const publicados = usePublicados()
+  const feicoesPublicadas = useMemo(() => publicados.registros.map(feicaoDoRegistro), [publicados.registros])
+  const todasFeicoes = useMemo(() => [...feicoes, ...feicoesPublicadas], [feicoesPublicadas])
+  const feicoesPorId = useMemo(() => new Map(todasFeicoes.map((item) => [item.id, item])), [todasFeicoes])
+  const lugaresPublicados = useMemo(() => feicoesPublicadas.map(lugarDaFeicao), [feicoesPublicadas])
+  const contagens = useMemo(() => new Map(camadas.map(({ nome }) => [nome,
+    todasFeicoes.filter((feicao) => feicao.properties.categoria === nome).length])), [todasFeicoes])
+  const mostrarLocalRevisao = useCallback((local: Coordenadas | null) => {
+    setPinoRevisao(local)
+    if (local) setFoco({ tipo: 'pino', coordenadas: local })
+  }, [])
   const retorno = useRef<HTMLElement | SVGElement | null>(null)
   const moverFoco = useRef(false)
   const receberTitulo = useCallback((elemento: HTMLHeadingElement | null) => {
@@ -49,7 +64,7 @@ export default function App() {
   const fracao = compactoCadastro || (aba === 'local' && !fichaExpandida) ? gavetaCompacta : gavetaExpandida
   const alturaSobreMapa = movel && painelAberto ? Math.ceil(altura * fracao) : 0
   const feicaoSelecionada = selecionado?.feicao_id ? feicoesPorId.get(selecionado.feicao_id) : undefined
-  const feicoesVisiveis = useMemo(() => feicoes.filter((item) => exibirFeicao(item, visiveis, filtros)), [visiveis, filtros])
+  const feicoesVisiveis = useMemo(() => todasFeicoes.filter((item) => exibirFeicao(item, visiveis, filtros)), [todasFeicoes, visiveis, filtros])
 
   function abrirAba(proxima: Aba, origem?: HTMLElement | SVGElement | null) {
     if (origem) {
@@ -101,6 +116,7 @@ export default function App() {
       definirPosicao(lugar.coordenadas)
       return
     }
+    if (painelAberto && aba === 'revisao') return
     const feicao = lugar.feicao_id ? feicoesPorId.get(lugar.feicao_id) : undefined
     if (feicao) {
       const { categoria } = feicao.properties
@@ -114,7 +130,8 @@ export default function App() {
   }
 
   function selecionarFeicao(feicao: Feicao) {
-    const lugar = lugaresDaPrancha.find((item) => item.feicao_id === feicao.id)
+    const lugar = lugaresDaPrancha.find((item) => item.feicao_id === feicao.id) ??
+      (feicao.properties.registro_campo ? lugarDaFeicao(feicao) : undefined)
     if (lugar) abrirLocal(lugar, document.activeElement instanceof SVGElement ? document.activeElement : document.getElementById('mapa-navegavel'), true)
   }
 
@@ -166,7 +183,8 @@ export default function App() {
             <span className="icon-button combo-trigger" aria-hidden="true"><ChevronDown size={17} /></span>
           </div>
         }>
-          <Busca onSelecionar={abrirLocal} desativada={cadastrando && etapaCadastro !== 'posicao'} />
+          <Busca onSelecionar={abrirLocal} lugaresAdicionais={lugaresPublicados}
+            desativada={(cadastrando && etapaCadastro !== 'posicao') || (painelAberto && aba === 'revisao')} />
         </Suspense>
         <div className="consult-actions" role="group" aria-label="Controles da consulta">
           <button type="button" className="toolbar-button" disabled={cadastrando} aria-controls={painelAberto ? "painel-consulta" : undefined}
@@ -177,12 +195,16 @@ export default function App() {
             aria-expanded={painelAberto && aba === "legenda"} onClick={(event) => alternarPainel("legenda", event.currentTarget)}>
             <BookOpen size={18} aria-hidden="true" /> Legenda
           </button>
-          {selecionado && !cadastrando && (
-            <button type="button" className="toolbar-button" aria-controls={painelAberto ? "painel-consulta" : undefined}
+          {selecionado && !cadastrando && aba !== 'revisao' && (
+            <button type="button" className="toolbar-button feature-entry" aria-controls={painelAberto ? "painel-consulta" : undefined}
               aria-expanded={painelAberto && aba === "local"} onClick={(event) => alternarPainel("local", event.currentTarget)}>
               <MapPin size={18} aria-hidden="true" /> Ficha
             </button>
           )}
+          <button type="button" className="toolbar-button review-entry" aria-label="Revisão" disabled={cadastrando}
+            aria-expanded={painelAberto && aba === 'revisao'} onClick={(event) => alternarPainel('revisao', event.currentTarget)}>
+            <ShieldCheck size={18} aria-hidden="true" /><span>Revisão</span>
+          </button>
           <button type="button" id="adicionar-ponto" className="add-point-button" aria-label="Adicionar ponto" disabled={cadastrando}
             onClick={(event) => iniciarCadastro(event.currentTarget)}>
             <Plus size={19} aria-hidden="true" /><span>Adicionar ponto</span>
@@ -191,7 +213,7 @@ export default function App() {
       </header>
       <main className={"workspace" + (painelAberto ? " workspace-open" : "")} aria-label="Consulta cartográfica">
         <Mapa feicoes={feicoesVisiveis} foco={foco} selecionado={selecionado}
-          pino={cadastrando ? pino : null} ajustandoPino={compactoCadastro}
+          pino={cadastrando ? pino : painelAberto && aba === 'revisao' ? pinoRevisao : null} ajustandoPino={compactoCadastro}
           onPino={setPino}
           alturaSobreMapa={alturaSobreMapa} onSelecionar={selecionarFeicao}
           onRecorte={mostrarRecorte} onRecentrar={() => setFoco({ tipo: "inicio" })} />
@@ -201,11 +223,13 @@ export default function App() {
               expandido={fichaExpandida} onExpandir={setFichaExpandida} onFechar={fecharPainel}
               onTitulo={receberTitulo} visiveis={visiveis} onAlternar={alternarCamada}
               filtros={filtros} onFiltros={setFiltros} quantidade={feicoesVisiveis.length}
+              contagens={contagens} estadoPublicados={publicados.estado} onAtualizarPublicados={publicados.atualizar}
               tituloCadastro={compactoCadastro ? 'Marcar local' : etapaCadastro === 'sucesso' ? 'Cadastro concluído' : 'Novo registro'}
               compactoCadastro={compactoCadastro}>
               {cadastrando && <Cadastro pino={pino} etapa={etapaCadastro} sair={sairCadastro}
                 onEtapa={mudarEtapa} onPosicao={definirPosicao} onFechar={encerrarCadastro}
                 onContinuar={() => setSairCadastro(false)} />}
+              {aba === 'revisao' && <Revisao onLocal={mostrarLocalRevisao} onDecisao={publicados.atualizar} />}
             </Painel>
           )}
         </Suspense>

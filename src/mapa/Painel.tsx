@@ -3,17 +3,19 @@ import { Drawer } from '@base-ui/react/drawer'
 import { Select } from '@base-ui/react/select'
 import {
   Check, ChevronDown, ChevronUp, Cross, ExternalLink, GraduationCap, Hash,
-  House, Info, LocateFixed, MapPin, Route, ScanLine, Trees, Waves, X,
+  House, Info, LocateFixed, MapPin, Route, ScanLine, Trees, Waves, X, RefreshCw, NotebookPen, CalendarDays,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import {
-  camadaDe, camadas, contagemPorCamada, coresPorDecada, gavetaCompacta, gavetaExpandida, linkDaFonte, obterDecada,
+  camadaDe, camadas, coresPorDecada, gavetaCompacta, gavetaExpandida, linkDaFonte, obterDecada,
 } from './dados'
 import type { Categoria, Feicao, FiltrosHabitacao, Fonte, Lugar } from './dados'
+import type { EstadoPublicados } from './usePublicados'
+import FotoRegistro from './FotoRegistro'
 
-export type Aba = 'camadas' | 'legenda' | 'local' | 'cadastro'
+export type Aba = 'camadas' | 'legenda' | 'local' | 'cadastro' | 'revisao'
 const alturasGaveta = [gavetaCompacta, gavetaExpandida]
 const iconesCamadas: Partial<Record<Categoria, LucideIcon>> = {
   Habitação: House,
@@ -37,10 +39,9 @@ function IconeCamada({ nome }: { nome: Categoria }) {
   return <Icone size={20} color={camadaDe(nome).cor} aria-hidden="true" />
 }
 
-function CamadaControle({ nome, marcada, onAlternar }: {
-  nome: Categoria; marcada: boolean; onAlternar: (nome: Categoria) => void
+function CamadaControle({ nome, marcada, onAlternar, quantidade }: {
+  nome: Categoria; marcada: boolean; onAlternar: (nome: Categoria) => void; quantidade: number
 }) {
-  const quantidade = contagemPorCamada.get(nome) ?? 0
   return (
     <label className="layer-row">
       <IconeCamada nome={nome} />
@@ -90,12 +91,15 @@ export function CampoSelect({ id, titulo, opcoes, valor, onAlterar, erro, desati
   )
 }
 
-export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, quantidade }: {
+export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, quantidade, contagens, estadoPublicados, onAtualizarPublicados }: {
   visiveis: ReadonlySet<Categoria>
   onAlternar: (nome: Categoria) => void
   filtros: FiltrosHabitacao
   onFiltros: (filtros: FiltrosHabitacao) => void
   quantidade: number
+  contagens: ReadonlyMap<Categoria, number>
+  estadoPublicados: EstadoPublicados
+  onAtualizarPublicados: () => void
 }) {
   return (
     <>
@@ -104,8 +108,8 @@ export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, qua
         <span className="subtle-number" role="status">{quantidade} {quantidade === 1 ? "feição visível" : "feições visíveis"}</span>
       </div>
       <div className="layer-list" role="group" aria-label="Camadas disponíveis">
-        {camadas.filter(({ nome }) => contagemPorCamada.get(nome)).map(({ nome }) => (
-          <CamadaControle key={nome} nome={nome} marcada={visiveis.has(nome)} onAlternar={onAlternar} />
+        {camadas.filter(({ nome }) => contagens.get(nome)).map(({ nome }) => (
+          <CamadaControle key={nome} nome={nome} marcada={visiveis.has(nome)} onAlternar={onAlternar} quantidade={contagens.get(nome) ?? 0} />
         ))}
       </div>
       <div className="housing-filters" role="group" aria-labelledby="titulo-filtros">
@@ -128,13 +132,24 @@ export function ControlesCamadas({ visiveis, onAlternar, filtros, onFiltros, qua
       )}
       <details className="pending-layers">
         <summary>Levantamento pendente <ChevronDown size={16} aria-hidden="true" /></summary>
-        <ul>{camadas.filter(({ nome }) => !contagemPorCamada.get(nome)).map(({ nome }) => <li key={nome}>{nome}</li>)}</ul>
+        <ul>{camadas.filter(({ nome }) => !contagens.get(nome)).map(({ nome }) => <li key={nome}>{nome}</li>)}</ul>
       </details>
+      <section className="public-records-state">
+        <div className="layers-heading"><h3>Registros de campo</h3>
+          <button type="button" className="icon-button" aria-label="Atualizar pontos aprovados" onClick={onAtualizarPublicados}>
+            <RefreshCw size={17} aria-hidden="true" />
+          </button>
+        </div>
+        <p role="status" className="panel-note">{estadoPublicados === 'carregando' ? 'Atualizando registros aprovados…'
+          : estadoPublicados === 'erro' ? 'Não foi possível atualizar os registros de campo. Tente novamente.'
+            : estadoPublicados === 'indisponivel' ? 'A consulta aos registros de campo ainda não está configurada.'
+              : 'Os pontos aprovados aparecem nas respectivas camadas.'}</p>
+      </section>
     </>
   )
 }
 
-export function Legenda() {
+export function Legenda({ contagens }: { contagens: ReadonlyMap<Categoria, number> }) {
   const formas = { ponto: 'Ponto', area: 'Área', linha: 'Linha' }
   return (
     <>
@@ -143,7 +158,7 @@ export function Legenda() {
         <span className="subtle-number">No mapa</span>
       </div>
       <ul className="legend-list" aria-label="Símbolos das camadas">
-        {camadas.filter(({ nome }) => contagemPorCamada.get(nome)).map(({ nome, simbolo, cor }) => (
+        {camadas.filter(({ nome }) => contagens.get(nome)).map(({ nome, simbolo, cor }) => (
           <li key={nome} className="legend-row">
             <IconeCamada nome={nome} />
             <span className="layer-name">{nome}</span>
@@ -159,6 +174,7 @@ export function Legenda() {
           <li>Contorno aproximado<span className="layer-symbol limite" aria-hidden="true" /></li>
         </ul>
       </section>
+      <p className="panel-note"><NotebookPen size={16} aria-hidden="true" />Contribuições de campo são pontos nas cores de cada categoria.</p>
       <section className="legend-decades">
         <h3>Décadas de implantação</h3>
         <ul className="legend-list">
@@ -194,12 +210,14 @@ function DadoLocal({ icone: Icone, titulo, valor }: { icone: LucideIcon; titulo:
 
 export function Ficha({ selecionado, feicao }: { selecionado: Lugar; feicao?: Feicao }) {
   const item = feicao?.properties
+  const registro = item?.registro_campo
   const osm = selecionado.id.match(/^osm-(way|node|relation)-(\d+)$/)
   const fontes = item?.fontes ?? selecionado.fontes ?? (osm
     ? [{ nome: 'OpenStreetMap', url: 'https://www.openstreetmap.org/' + osm[1] + '/' + osm[2] }]
     : [])
   return (
     <article className="feature-detail" aria-labelledby="titulo-consulta">
+      {registro && <p className="field-record-origin"><NotebookPen size={16} aria-hidden="true" />Contribuição de campo aprovada</p>}
       {item?.status_validacao === 'validar_contorno' && (
         <p className="approximation"><span className="layer-symbol limite" aria-hidden="true" />Contorno aproximado</p>
       )}
@@ -215,6 +233,10 @@ export function Ficha({ selecionado, feicao }: { selecionado: Lugar; feicao?: Fe
         </dl>
       )}
       <dl className="feature-info">
+        {registro?.observacao && <DadoLocal icone={NotebookPen} titulo="Observação" valor={registro.observacao} />}
+        {registro && <DadoLocal icone={NotebookPen} titulo="Origem" valor={registro.origem === 'morador'
+          ? 'Relato de morador' : registro.origem === 'turma' ? 'Observação da turma' : 'Contribuição de campo'} />}
+        {registro && <DadoLocal icone={CalendarDays} titulo="Registro de campo" valor={new Date(registro.enviado_em).toLocaleDateString('pt-BR')} />}
         {item?.endereco && <DadoLocal icone={MapPin} titulo="Endereço" valor={item.endereco} />}
         {item?.numero_prancha && <DadoLocal icone={Hash} titulo="Número na prancha" valor={String(item.numero_prancha)} />}
         {item?.escopo_geometria && <DadoLocal icone={Route} titulo="Trecho" valor={item.escopo_geometria} />}
@@ -226,12 +248,14 @@ export function Ficha({ selecionado, feicao }: { selecionado: Lugar; feicao?: Fe
           valor={item?.precisao ?? 'Ponto de referência do índice de busca.'} />
       </dl>
       {fontes.length > 0 && <Fontes fontes={fontes} />}
+      {registro?.foto_caminho && <FotoRegistro key={registro.id} caminho={registro.foto_caminho} />}
     </article>
   )
 }
 
 export default function Painel({ movel, aba, selecionado, feicao, expandido, onExpandir, onFechar,
-  onTitulo, visiveis, onAlternar, filtros, onFiltros, quantidade, children, tituloCadastro, compactoCadastro }: {
+  onTitulo, visiveis, onAlternar, filtros, onFiltros, quantidade, children, tituloCadastro, compactoCadastro,
+  contagens, estadoPublicados, onAtualizarPublicados }: {
   movel: boolean
   aba: Aba
   selecionado: Lugar | null
@@ -248,13 +272,16 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
   children?: ReactNode
   tituloCadastro?: string
   compactoCadastro?: boolean
+  contagens: ReadonlyMap<Categoria, number>
+  estadoPublicados: EstadoPublicados
+  onAtualizarPublicados: () => void
 }) {
   const conteudo = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (conteudo.current) conteudo.current.scrollTop = 0
   }, [aba, selecionado, expandido])
 
-  const titulo = aba === 'cadastro' ? tituloCadastro : aba === 'legenda' ? 'Legenda do mapa' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
+  const titulo = aba === 'revisao' ? 'Revisão de registros' : aba === 'cadastro' ? tituloCadastro : aba === 'legenda' ? 'Legenda do mapa' : aba === 'local' ? selecionado?.nome : 'Camadas do mapa'
   const Titulo = movel ? Drawer.Title : Dialog.Title
   const Descricao = movel ? Drawer.Description : Dialog.Description
   const Fechar = movel ? Drawer.Close : Dialog.Close
@@ -280,15 +307,16 @@ export default function Painel({ movel, aba, selecionado, feicao, expandido, onE
           {feicao && feicao.properties.categoria !== selecionado?.tipo && feicao.properties.categoria + ' · '}
           {selecionado?.tipo}
         </Descricao>
-      ) : <Descricao>{aba === 'cadastro' ? 'Contribuição de campo · Bauru, SP' : 'Amostra da prancha e referências do entorno.'}</Descricao>}
+      ) : <Descricao>{aba === 'revisao' ? 'Conferência e publicação das contribuições.' : aba === 'cadastro' ? 'Contribuição de campo · Bauru, SP' : 'Prancha, referências urbanas e contribuições de campo.'}</Descricao>}
     </div>
   )
   const mudarAbertura = (valor: boolean) => { if (!valor) onFechar() }
-  const painel = aba === 'cadastro' ? children : aba === 'local' && selecionado
+  const painel = aba === 'cadastro' || aba === 'revisao' ? children : aba === 'local' && selecionado
     ? <Ficha key={selecionado.id} selecionado={selecionado} feicao={feicao} />
-    : aba === 'legenda' ? <Legenda /> : (
+    : aba === 'legenda' ? <Legenda contagens={contagens} /> : (
       <ControlesCamadas visiveis={visiveis} onAlternar={onAlternar}
-        filtros={filtros} onFiltros={onFiltros} quantidade={quantidade} />
+        filtros={filtros} onFiltros={onFiltros} quantidade={quantidade}
+        contagens={contagens} estadoPublicados={estadoPublicados} onAtualizarPublicados={onAtualizarPublicados} />
     )
 
   if (movel) {

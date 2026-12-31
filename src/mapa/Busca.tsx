@@ -4,16 +4,17 @@ import { Building2, Check, ChevronDown, MapPin, Route, Search, X } from 'lucide-
 import { buscarLugares, carregarIndiceUrbano, lugaresDaPrancha, prepararBusca } from './dados'
 import type { Lugar } from './dados'
 
-export default function Busca({ onSelecionar, desativada = false }: {
+export default function Busca({ onSelecionar, desativada = false, lugaresAdicionais = [] }: {
   onSelecionar: (lugar: Lugar, origem: HTMLInputElement | null) => void
   desativada?: boolean
+  lugaresAdicionais?: Lugar[]
 }) {
   const [consulta, setConsulta] = useState('')
   const [selecionado, setSelecionado] = useState<Lugar | null>(null)
   const [estado, setEstado] = useState<'inicial' | 'carregando' | 'pronto' | 'falhou'>('inicial')
   const [urbano, setUrbano] = useState<Lugar[]>([])
   const campo = useRef<HTMLInputElement>(null)
-  const indice = useMemo(() => prepararBusca([...lugaresDaPrancha, ...urbano]), [urbano])
+  const indice = useMemo(() => prepararBusca([...lugaresDaPrancha, ...urbano, ...lugaresAdicionais]), [urbano, lugaresAdicionais])
   const resultados = useMemo(() => consulta.trim() ? buscarLugares(indice, consulta) : lugaresDaPrancha.slice(0, 6), [indice, consulta])
 
   function prepararIndice() {
