@@ -2,6 +2,8 @@
 
 Mapa web para consulta e levantamento de campo em Bauru (SP), usado por uma disciplina de Arquitetura da UNESP.
 
+Publicação em [mapa-unesp-gray.vercel.app](https://mapa-unesp-gray.vercel.app/). A conexão com o Supabase hospedado e a validação completa de produção estão em andamento na [etapa 7](docs/etapa-7-publicacao.md).
+
 | Diretório | Responsabilidade |
 | --- | --- |
 | [`src/`](src/README.md) | Interface React e comportamento da aplicação. |

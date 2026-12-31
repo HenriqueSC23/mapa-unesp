@@ -7,6 +7,7 @@ import { camposVazios, dadosRegistro, exigeObservacao, novoIdRegistro, subcatego
 import type { CamposCadastro } from './regras'
 import { prepararFoto } from './foto'
 import { clienteCadastro, enviarRegistro } from './envio'
+import VerificacaoHumana, { chaveTurnstile } from '../VerificacaoHumana'
 import './formulario.css'
 
 export type EtapaCadastro = 'posicao' | 'dados' | 'sucesso'
@@ -29,6 +30,8 @@ export default function Cadastro({ pino, etapa, sair, onEtapa, onPosicao, onFech
   const [erroFoto, setErroFoto] = useState('')
   const [erroEnvio, setErroEnvio] = useState('')
   const [progresso, setProgresso] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [verificacao, setVerificacao] = useState(0)
   const [tentado, setTentado] = useState(false)
   const [localizando, setLocalizando] = useState(false)
   const [avisoLocal, setAvisoLocal] = useState('')
@@ -96,7 +99,7 @@ export default function Cadastro({ pino, etapa, sair, onEtapa, onPosicao, onFech
   }
 
   async function enviar() {
-    if (travado.current || preparando) return
+    if (travado.current || preparando || (chaveTurnstile && !captchaToken)) return
     const novosErros = validarCadastro(campos)
     setErros(novosErros)
     if (Object.keys(novosErros).length) {
@@ -108,10 +111,12 @@ export default function Cadastro({ pino, etapa, sair, onEtapa, onPosicao, onFech
     setTentado(true)
     setProgresso('Preparando envio…')
     try {
-      await enviarRegistro(clienteCadastro(), id, dadosRegistro(campos, pino), foto, setProgresso)
+      await enviarRegistro(clienteCadastro(), id, dadosRegistro(campos, pino), foto, setProgresso, captchaToken || undefined)
       onEtapa('sucesso')
     } catch {
       setErroEnvio('Não foi possível confirmar o envio. Seus dados foram mantidos. Tente novamente para concluir o mesmo registro.')
+      setCaptchaToken('')
+      setVerificacao((valor) => valor + 1)
     } finally {
       travado.current = false
       setProgresso('')
@@ -206,9 +211,10 @@ export default function Cadastro({ pino, etapa, sair, onEtapa, onPosicao, onFech
         {erroFoto && <p role="alert" className="field-error">{erroFoto}</p>}
       </section>
       <div className="registration-submit">
+        <VerificacaoHumana key={verificacao} onToken={setCaptchaToken} />
         {erroEnvio && <p role="alert" className="submit-error">{erroEnvio}</p>}
         <p className="field-help">O ponto e a foto passam pela revisão antes de aparecer no mapa.</p>
-        <button className="primary-button" type="submit" disabled={Boolean(progresso) || preparando}>
+        <button className="primary-button" type="submit" disabled={Boolean(progresso) || preparando || Boolean(chaveTurnstile && !captchaToken)}>
           {progresso ? <LoaderCircle className="spinning" size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
           {progresso || (erroEnvio ? 'Tentar novamente' : 'Enviar para revisão')}
         </button>

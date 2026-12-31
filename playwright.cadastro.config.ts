@@ -10,6 +10,7 @@ export default defineConfig({
   ...consulta,
   testIgnore: [],
   testMatch: '**/cadastro.spec.ts',
+  outputDir: 'test-results/cadastro',
   use: { ...consulta.use, baseURL: 'http://127.0.0.1:4175' },
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4175 --strictPort --bypass-lock',

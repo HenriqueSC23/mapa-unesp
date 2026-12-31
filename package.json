@@ -16,7 +16,9 @@
     "test:e2e": "playwright test",
     "test:permissoes": "node --test supabase/tests/permissoes.test.mjs",
     "test:cadastro": "playwright test --config playwright.cadastro.config.ts",
-    "test:revisao": "playwright test --config playwright.revisao.config.ts"
+    "test:revisao": "playwright test --config playwright.revisao.config.ts",
+    "test:turnstile": "playwright test --config playwright.turnstile.config.ts",
+    "test:publicacao": "playwright test --config playwright.publicacao.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

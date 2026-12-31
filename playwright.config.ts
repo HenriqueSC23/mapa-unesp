@@ -5,8 +5,9 @@ const baseURL = 'http://127.0.0.1:' + port
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: ['**/cadastro.spec.ts', '**/revisao.spec.ts'],
+  testIgnore: ['**/cadastro.spec.ts', '**/revisao.spec.ts', '**/turnstile.spec.ts', '**/publicacao.spec.ts'],
   reporter: 'list',
+  outputDir: 'test-results/consulta',
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

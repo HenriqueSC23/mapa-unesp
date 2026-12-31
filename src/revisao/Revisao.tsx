@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, ChevronRight, LoaderCircle, LogOut, RefreshCw, Search, ShieldCheck, X } from 'lucide-react'
 import type { Coordenadas } from '../mapa/dados'
 import FotoRegistro from '../mapa/FotoRegistro'
+import VerificacaoHumana, { chaveTurnstile } from '../VerificacaoHumana'
 import { carregarFila, clienteRevisao, revisarRegistro } from './api'
 import type { RegistroRevisao, Situacao } from './api'
 import '../cadastro/formulario.css'
@@ -25,6 +26,8 @@ export default function Revisao({ onLocal, onDecisao }: {
   const [selecionado, setSelecionado] = useState<RegistroRevisao | null>(null)
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [verificacao, setVerificacao] = useState(0)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [publicarFoto, setPublicarFoto] = useState(false)
@@ -104,16 +107,16 @@ export default function Revisao({ onLocal, onDecisao }: {
 
   async function entrar(event: React.FormEvent) {
     event.preventDefault()
-    if (travado.current) return
+    if (travado.current || (chaveTurnstile && !captchaToken)) return
     travado.current = true
     setOcupado(true)
     setErro('')
     try {
-      const resposta = await clienteRevisao().auth.signInWithPassword({ email: email.trim(), password: senha })
+      const resposta = await clienteRevisao().auth.signInWithPassword({ email: email.trim(), password: senha, options: { captchaToken: captchaToken || undefined } })
       if (resposta.error) throw resposta.error
       setSenha('')
     } catch { setErro('Não foi possível entrar. Confira e-mail, senha e conexão.') }
-    finally { travado.current = false; setOcupado(false) }
+    finally { travado.current = false; setOcupado(false); setCaptchaToken(''); setVerificacao((valor) => valor + 1) }
   }
 
   async function sair() {
@@ -165,7 +168,8 @@ export default function Revisao({ onLocal, onDecisao }: {
           onChange={(event) => setSenha(event.target.value)} /></div>
     </div>
     {erro && <p className="submit-error" role="alert">{erro}</p>}
-    <button type="submit" className="primary-button" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
+    <VerificacaoHumana key={verificacao} onToken={setCaptchaToken} />
+    <button type="submit" className="primary-button" disabled={ocupado || Boolean(chaveTurnstile && !captchaToken)}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
   </form>
   if (acesso === 'negado') return <div className="review-access">
     <ShieldCheck size={28} aria-hidden="true" /><h3>Acesso restrito</h3>

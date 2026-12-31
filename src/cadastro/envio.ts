@@ -11,13 +11,13 @@ export function clienteCadastro() {
 
 export async function enviarRegistro(
   banco: SupabaseClient, id: string, dados: ReturnType<typeof dadosRegistro>,
-  foto: Blob | null, progresso: (texto: string) => void,
+  foto: Blob | null, progresso: (texto: string) => void, captchaToken?: string,
 ) {
   progresso('Conectando para enviar…')
   const sessao = await banco.auth.getSession()
   if (sessao.error) throw sessao.error
   if (!sessao.data.session) {
-    const acesso = await banco.auth.signInAnonymously()
+    const acesso = await banco.auth.signInAnonymously({ options: { captchaToken } })
     if (acesso.error) throw acesso.error
   }
   // O mesmo UUID permite recuperar uma resposta perdida após a gravação.
