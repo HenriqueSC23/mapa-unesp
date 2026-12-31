@@ -2,9 +2,13 @@
 
 Os testes Playwright exercitam a build de produção em desktop, Android simulado e iPhone simulado. `npm run build` prepara a aplicação e `npm run test:e2e` inicia o servidor de teste automaticamente. `abertura.spec.ts` cobre acessibilidade e o carregamento do tile inicial. `consulta.spec.ts` cobre busca, camadas, filtros, rolagem da legenda pelo teclado, retorno do foco, abertura de fichas e fontes pelo mapa e indisponibilidade da base. Os testes unitários ficam ao lado da lógica correspondente em `src/`.
 
+O teste de carregamento do painel retém seu chunk de JavaScript até conferir o destino de `aria-controls`, evitando uma referência a um elemento ausente durante a abertura.
+
 `npm run test:cadastro` executa `cadastro.spec.ts` com a configuração `playwright.cadastro.config.ts`, usando o Supabase local já iniciado. O build recebe somente a URL e a chave pública local. Os testes enviam dados e imagens sintéticos, consultam o registro pela sessão da própria pessoa e simulam respostas perdidas do upload e do envio. A suíte de consulta usa `test:e2e` e funciona sem banco.
 
 `npm run test:revisao` usa a mesma configuração pública local e uma saída própria em `test-results/revisao`. A suíte cria contas sintéticas, atribui a revisão pelo Docker local, aprova ou rejeita registros e confere o resultado em outra sessão. A leitura pública usa a projeção sem autoria. Os testes isolados da consulta simulam a lista de registros para preservar resultados reproduzíveis.
+
+A suíte de revisão também gera um convite pelo Auth local, valida o link sem enviar e-mail, define uma senha sintética e repete o login. Um link sem sessão não permite definir senha ou acessar a fila.
 
 `npm run test:turnstile` usa uma build isolada com configurações públicas sintéticas. Simula o contrato do widget e do Auth para verificar bloqueio sem token, expiração, encaminhamento do token, renovação e falha de carregamento. Não usa CAPTCHA real nem comprova a configuração hospedada. Execute as suítes que geram build em sequência, pois compartilham `dist/`.
 

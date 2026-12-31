@@ -5,7 +5,7 @@ export function criarClienteSupabase(storageKey?: string) {
   const config = configuracaoSupabase()
   if (!config) throw new Error('O serviço ainda não está disponível. Tente novamente mais tarde.')
   return createClient(config.url, config.chave, {
-    auth: { detectSessionInUrl: false, ...(storageKey ? { storageKey } : {}) },
+    auth: { detectSessionInUrl: storageKey === 'mapa-unesp-revisao', ...(storageKey ? { storageKey } : {}) },
     global: {
       fetch: (input, init) => fetch(input, {
         ...init, signal: init?.signal

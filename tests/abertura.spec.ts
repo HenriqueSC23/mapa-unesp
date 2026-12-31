@@ -2,6 +2,22 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { simularTiles } from './tiles'
 
+test('mantém a referência acessível ao painel durante o carregamento do código', async ({ page }) => {
+  await simularTiles(page)
+  let liberar!: () => void
+  const liberacao = new Promise<void>((resolve) => { liberar = resolve })
+  await page.route('**/assets/Painel-*.js', async (route) => { await liberacao; await route.continue() })
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const camadas = page.getByRole('button', { name: 'Camadas', exact: true })
+    if (await camadas.getAttribute('aria-expanded') !== 'true') await camadas.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Carregando painel…' })).toBeAttached()
+    await expect(camadas).toHaveAttribute('aria-controls', 'painel-consulta')
+    await expect(page.locator('#painel-consulta')).toHaveCount(1)
+  } finally { liberar() }
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
 test('abre em português, sem rolagem horizontal nem violações automatizadas', async ({ page }) => {
   await simularTiles(page)
   await page.goto('/')

@@ -8,6 +8,7 @@ import { usePublicados } from './mapa/usePublicados'
 import { feicaoDoRegistro, lugarDaFeicao } from './mapa/registros'
 import type { Categoria, Coordenadas, Feicao, FiltrosHabitacao, Lugar } from './mapa/dados'
 import type { EtapaCadastro } from './cadastro/Cadastro'
+import { tipoAtivacao } from './revisao/convite'
 
 const Busca = lazy(() => import('./mapa/Busca'))
 const Painel = lazy(() => import('./mapa/Painel'))
@@ -25,10 +26,10 @@ function observarJanela(atualizar: () => void) {
 }
 
 export default function App() {
-  const [aba, setAba] = useState<Aba>('camadas')
+  const [aba, setAba] = useState<Aba>(() => tipoAtivacao(window.location.hash) ? 'revisao' : 'camadas')
   const movel = useSyncExternalStore(observarJanela, telaEstreita)
   const altura = useSyncExternalStore(observarJanela, alturaJanela)
-  const [painelAberto, setPainelAberto] = useState(() => !telaEstreita())
+  const [painelAberto, setPainelAberto] = useState(() => Boolean(tipoAtivacao(window.location.hash)) || !telaEstreita())
   const [fichaExpandida, setFichaExpandida] = useState(false)
   const [visiveis, setVisiveis] = useState(() => new Set<Categoria>(camadas.map(({ nome }) => nome)))
   const [filtros, setFiltros] = useState<FiltrosHabitacao>(filtrosIniciais)
@@ -217,7 +218,7 @@ export default function App() {
           onPino={setPino}
           alturaSobreMapa={alturaSobreMapa} onSelecionar={selecionarFeicao}
           onRecorte={mostrarRecorte} onRecentrar={() => setFoco({ tipo: "inicio" })} />
-        <Suspense fallback={null}>
+        <Suspense fallback={painelAberto ? <span id="painel-consulta" className="sr-only" role="status">Carregando painel…</span> : null}>
           {painelAberto && (
             <Painel movel={movel} aba={aba} selecionado={selecionado} feicao={feicaoSelecionada}
               expandido={fichaExpandida} onExpandir={setFichaExpandida} onFechar={fecharPainel}

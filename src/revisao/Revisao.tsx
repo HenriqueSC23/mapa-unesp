@@ -5,6 +5,7 @@ import FotoRegistro from '../mapa/FotoRegistro'
 import VerificacaoHumana, { chaveTurnstile } from '../VerificacaoHumana'
 import { carregarFila, clienteRevisao, revisarRegistro } from './api'
 import type { RegistroRevisao, Situacao } from './api'
+import { tipoAtivacao } from './convite'
 import '../cadastro/formulario.css'
 import './revisao.css'
 
@@ -26,6 +27,9 @@ export default function Revisao({ onLocal, onDecisao }: {
   const [selecionado, setSelecionado] = useState<RegistroRevisao | null>(null)
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [definindoSenha, setDefinindoSenha] = useState(() => Boolean(tipoAtivacao(window.location.hash)))
+  const [novaSenha, setNovaSenha] = useState('')
+  const [repeticaoSenha, setRepeticaoSenha] = useState('')
   const [captchaToken, setCaptchaToken] = useState('')
   const [verificacao, setVerificacao] = useState(0)
   const [erro, setErro] = useState('')
@@ -130,6 +134,25 @@ export default function Revisao({ onLocal, onDecisao }: {
     finally { setOcupado(false) }
   }
 
+  async function definirSenha(event: React.FormEvent) {
+    event.preventDefault()
+    if (travado.current) return
+    if (novaSenha.length < 12) { setErro('Use uma senha com pelo menos 12 caracteres.'); return }
+    if (novaSenha !== repeticaoSenha) { setErro('As senhas precisam ser iguais.'); return }
+    travado.current = true
+    setOcupado(true)
+    setErro('')
+    try {
+      const resposta = await clienteRevisao().auth.updateUser({ password: novaSenha })
+      if (resposta.error) throw resposta.error
+      setNovaSenha('')
+      setRepeticaoSenha('')
+      setDefinindoSenha(false)
+      setMensagem('Senha definida. Seu acesso à revisão está pronto.')
+    } catch { setErro('Não foi possível definir a senha. Confira a conexão ou solicite um novo convite à equipe.') }
+    finally { travado.current = false; setOcupado(false) }
+  }
+
   async function decidir() {
     if (!selecionado || !confirmacao || travado.current) return
     travado.current = true
@@ -155,6 +178,11 @@ export default function Revisao({ onLocal, onDecisao }: {
     <h3>Revisão indisponível</h3>
     <p>Não foi possível verificar seu acesso. Confira a conexão e reabra a revisão.</p>
   </div>
+  if (acesso === 'entrar' && definindoSenha) return <div className="review-access">
+    <ShieldCheck size={28} aria-hidden="true" /><h3>Convite indisponível</h3>
+    <p>Este link expirou ou já foi utilizado. Solicite um novo convite à equipe responsável.</p>
+    <button type="button" className="secondary-button" onClick={() => { setDefinindoSenha(false); setErro('') }}>Entrar com senha</button>
+  </div>
   if (acesso === 'entrar') return <form className="registration-form review-login" onSubmit={(event) => { void entrar(event) }}>
     <ShieldCheck size={28} aria-hidden="true" className="review-symbol" />
     <h3>Entrar na revisão</h3>
@@ -170,6 +198,21 @@ export default function Revisao({ onLocal, onDecisao }: {
     {erro && <p className="submit-error" role="alert">{erro}</p>}
     <VerificacaoHumana key={verificacao} onToken={setCaptchaToken} />
     <button type="submit" className="primary-button" disabled={ocupado || Boolean(chaveTurnstile && !captchaToken)}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
+  </form>
+  if (definindoSenha) return <form className="registration-form review-login" onSubmit={(event) => { void definirSenha(event) }}>
+    <ShieldCheck size={28} aria-hidden="true" className="review-symbol" />
+    <h3>Definir senha de revisão</h3>
+    <p className="field-help">Escolha uma senha com pelo menos 12 caracteres para acessar esta conta.</p>
+    <div className="registration-fields">
+      <div className="registration-field"><label htmlFor="revisao-nova-senha">Nova senha</label>
+        <input id="revisao-nova-senha" type="password" autoComplete="new-password" minLength={12} required value={novaSenha}
+          disabled={ocupado} onChange={(event) => setNovaSenha(event.target.value)} /></div>
+      <div className="registration-field"><label htmlFor="revisao-repetir-senha">Repetir senha</label>
+        <input id="revisao-repetir-senha" type="password" autoComplete="new-password" minLength={12} required value={repeticaoSenha}
+          disabled={ocupado} onChange={(event) => setRepeticaoSenha(event.target.value)} /></div>
+    </div>
+    {erro && <p className="submit-error" role="alert">{erro}</p>}
+    <button type="submit" className="primary-button" disabled={ocupado}>{ocupado ? 'Salvando senha…' : 'Definir senha'}</button>
   </form>
   if (acesso === 'negado') return <div className="review-access">
     <ShieldCheck size={28} aria-hidden="true" /><h3>Acesso restrito</h3>

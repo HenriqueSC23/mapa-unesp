@@ -6,13 +6,15 @@ O push de `a8671aa2b3877284b8d79ed3adbfa346a2de9e87` gerou automaticamente a pub
 
 ## Configuração de produção
 
-O primeiro deploy publica a cartografia e a interface. O Supabase hospedado ainda não foi conectado. O acesso ao painel está autenticado. O formulário do novo projeto foi preparado como `mapa-unesp`, plano Free, região São Paulo (`sa-east-1`), com Data API habilitada e concessão automática de acesso a novas tabelas desativada. A criação aguarda a definição da senha do banco pelo titular. Nenhuma migração foi aplicada em um banco remoto e nenhuma conta revisora hospedada foi criada nesta etapa.
+O Supabase hospedado está conectado ao deploy de produção. O projeto `mapa-unesp` tem referência `kokywmstyzmnphkyzkit`, plano Free e região São Paulo (`sa-east-1`). A Data API está habilitada, com concessão automática de acesso a novas tabelas desativada.
 
-O widget **Mapa UNESP** foi criado no Turnstile, modo Managed, restrito ao hostname `mapa-unesp-gray.vercel.app`, sem pre-clearance. As chaves permanecem no painel da Cloudflare. A chave pública será configurada na Vercel e o segredo no Supabase Auth após a criação do banco. Nenhum segredo foi incluído no código ou nesta documentação.
+A estrutura de `20261218103000_registros_campo.sql` foi aplicada pelo SQL Editor e registrada no histórico de migrações. O editor ofereceu habilitar RLS também nas tabelas administrativas. Essa alternativa foi aplicada e conferida no catálogo do PostgreSQL, com `relrowsecurity = true` em `public.registros_campo`, `app_privado.revisores` e `supabase_migrations.schema_migrations`. O reforço está versionado em `20261231173000_rls_administrativo.sql` e registrado no ambiente hospedado. O bucket `fotos-campo` está privado, com MIME `image/jpeg` e limite de 500.000 bytes.
 
-Depois do acesso à conta, criar ou selecionar um projeto **Free** destinado ao mapa, preferencialmente na região de São Paulo. Aplicar a migração versionada, conferir RLS, projeção pública e bucket privado `fotos-campo`. Habilitar sessões anônimas no Auth e definir a URL do site publicado. Atribuir o papel de revisão somente à conta permanente designada pela equipe, em `app_privado.revisores`.
+O widget **Mapa UNESP** está no Turnstile, modo Managed, restrito ao hostname `mapa-unesp-gray.vercel.app`, sem pre-clearance. A chave pública foi configurada na Vercel e o segredo no Supabase Auth. Sessões anônimas e CAPTCHA estão ativos. A Site URL do Auth é `https://mapa-unesp-gray.vercel.app`. Nenhum segredo foi incluído no código ou nesta documentação.
 
-Configurar estas variáveis públicas na Vercel e gerar um novo deploy.
+O acesso de revisão será atribuído à conta permanente indicada pelo titular, em `app_privado.revisores`. Os convites e retornos de recuperação abrem o painel para a pessoa definir a própria senha após a validação da sessão pelo Auth. Um link sem sessão válida não autoriza acesso ou definição de senha.
+
+As três variáveis públicas abaixo estão configuradas no ambiente **Production** da Vercel. Um redeploy sem reutilização de cache incorporou a configuração, a partir do commit `6f43bd0`, publicação `23Ajm9Hofe81JWjZbmqwhK5SsiM4`.
 
 | Variável | Valor esperado |
 | --- | --- |
@@ -22,7 +24,27 @@ Configurar estas variáveis públicas na Vercel e gerar um novo deploy.
 
 O segredo do Turnstile fica exclusivamente nas configurações de CAPTCHA do Supabase Auth. Tokens administrativos, senha do banco e chave secreta do Supabase permanecem fora da Vercel e do bundle público. `.vercel/`, `.env.*` e `backups/` são ignorados pelo Git.
 
-A integração do Turnstile carrega o script sob demanda nos formulários e envia o token ao Auth. Bloqueia o envio enquanto a verificação estiver incompleta ou expirada, apresenta recuperação quando o script falha e renova o desafio depois de tentativa malsucedida. A consulta inicial dispensa esse script. A configuração real do widget e a validação pelo Auth hospedado continuam pendentes. [CAPTCHA no Supabase](https://supabase.com/docs/guides/auth/auth-captcha) · [Renderização do Turnstile](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/)
+A integração do Turnstile carrega o script sob demanda nos formulários e envia o token ao Auth. Bloqueia o envio enquanto a verificação estiver incompleta ou expirada, apresenta recuperação quando o script falha e renova o desafio depois de tentativa malsucedida. A consulta inicial dispensa esse script. Um envio real com imagem foi aceito pelo Auth hospedado. A tentativa de criar sessão diretamente pela API sem CAPTCHA foi recusada. [CAPTCHA no Supabase](https://supabase.com/docs/guides/auth/auth-captcha) · [Renderização do Turnstile](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/)
+
+## Jornada real e verificações de acesso
+
+No navegador do computador, foi encontrada a **Avenida Nações Unidas**, cuja ficha indica estar fora da prancha. O pino foi ajustado pelo teclado. O registro **TESTE MVP 31-12 — ponto de demonstração** foi enviado com observação explícita de conteúdo sintético e imagem da marca destinada à demonstração. O site apresentou **Registro enviado para revisão**, protocolo `854526f6-22ee-4ccc-a630-d7c6a9c3eafd`.
+
+A consulta administrativa confirmou `status = pendente`, `publicar_foto = false`, coordenadas aproximadamente `-22.331221, -49.057281` e JPEG de 16.495 bytes. O registro não representa um levantamento real. A aprovação pela interface hospedada continua pendente da ativação da conta revisora.
+
+Sete verificações diretas na API hospedada passaram usando apenas a chave publicável, sem sessão.
+
+| Verificação | Resultado |
+| --- | --- |
+| Procurar o registro pendente em `pontos_publicados` | HTTP 200, lista vazia. |
+| Consultar `registros_campo` | HTTP 401. |
+| Chamar `revisar_registro` | HTTP 401. |
+| Baixar a foto pendente | HTTP 400, sem arquivo. |
+| Emitir URL assinada para a foto | HTTP 400. |
+| Listar o bucket | HTTP 200, lista vazia. |
+| Criar sessão anônima sem CAPTCHA | HTTP 400, erro de CAPTCHA. |
+
+O teste de abertura pública detectou uma referência ARIA transitória ao painel antes do carregamento do chunk. O fallback foi corrigido para manter o destino de `aria-controls` e anunciar o carregamento. Um novo teste retém o chunk e confere a referência antes de liberá-lo.
 
 ## Validação e critérios restantes
 
@@ -35,10 +57,10 @@ Resultados da preparação, com Node.js 24.11.1, Vite 8.4.4 e Supabase CLI 3.7.0
 | Verificação | Resultado |
 | --- | --- |
 | Tipos, lint e build | Passaram. |
-| Testes unitários | 10/10. |
-| Consulta local | 30/30 nos três perfis. |
+| Testes unitários | 11/11, incluindo identificação dos retornos de ativação. |
+| Consulta local | 33/33, incluindo a referência ARIA durante o carregamento do painel. |
 | Cadastro com Supabase local | 12/12. |
-| Revisão e exibição com Supabase local | 9/9. |
+| Revisão e exibição com Supabase local | 15/15, incluindo convite real no Auth local, definição de senha, novo login e recusa de link sem sessão. |
 | Contrato Turnstile simulado | 9/9. |
 | Matriz de permissões local | 7/7. |
 | Abertura no endereço público | 6/6, incluindo WebKit móvel, sem violação automatizada de acessibilidade. Repetidos após o deploy de `a8671aa`, todos passaram. |
@@ -48,7 +70,7 @@ Uma execução concorrente perdeu arquivos de trace compartilhados. As saídas d
 
 Para fechar a etapa, registrar evidência destes itens no ambiente hospedado.
 
-- Migração, URLs e sessões anônimas configuradas, com CAPTCHA ativo e conta revisora confirmada.
+- Conta revisora convidada, confirmada e com papel administrativo atribuído. Migração, URLs, sessões anônimas e CAPTCHA já foram configurados e conferidos.
 - Buscar **Avenida Nações Unidas**, fora da prancha, ajustar o pino e enviar registro sintético com foto. Conferir estado pendente e ausência na consulta pública antes da aprovação.
 - Aprovar pelo computador, conferindo autoria restrita e escolha explícita de publicação da foto. Reabrir o mapa em outro navegador e encontrar o ponto na categoria correspondente, sem dados de autoria.
 - Rejeitar um segundo registro e aprovar outro mantendo a foto privada. Conferir acesso direto à API e Storage com visitante, participante comum e revisão.

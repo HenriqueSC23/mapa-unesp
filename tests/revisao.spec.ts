@@ -51,6 +51,47 @@ async function entrar(page: Page, usuario: Awaited<ReturnType<typeof conta>>) {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 }
 
+test('ativa convite com sessão real e permite entrar novamente com a senha escolhida', async ({ page }) => {
+  const email = 'convite-' + randomUUID() + '@example.invalid'
+  const convite = await admin.auth.admin.generateLink({ type: 'invite', email })
+  expect(convite.error).toBeNull()
+  const id = convite.data.user!.id
+  expect(id).toMatch(/^[a-f0-9-]{36}$/)
+  execFileSync('docker', ['exec', 'supabase_db_mapa-unesp', 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1',
+    '-c', "insert into app_privado.revisores(usuario_id) values ('" + id + "');"], { stdio: 'ignore' })
+  // O link é validado pelo Auth local, sem enviar e-mail ou imprimir tokens.
+  const retorno = await fetch(convite.data.properties!.action_link, { redirect: 'manual' })
+  expect(retorno.status).toBe(303)
+  const hash = new URL(retorno.headers.get('location')!).hash
+  expect(hash).toContain('type=invite')
+  await simularTiles(page, false, true)
+  await page.goto('/' + hash)
+  await expect(page.getByRole('heading', { name: 'Definir senha de revisão' })).toBeVisible()
+  expect(await page.evaluate(() => window.location.hash)).not.toContain('access_token')
+  const senha = randomUUID()
+  await page.getByLabel('Nova senha', { exact: true }).fill(senha)
+  await page.getByLabel('Repetir senha', { exact: true }).fill('outra-senha-sintetica')
+  await page.getByRole('button', { name: 'Definir senha', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('As senhas precisam ser iguais')
+  await page.getByLabel('Repetir senha', { exact: true }).fill(senha)
+  await page.getByRole('button', { name: 'Definir senha', exact: true }).click()
+  await expect(page.getByText('Equipe revisora', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Sair da revisão' }).click()
+  await page.getByLabel('E-mail', { exact: true }).fill(email)
+  await page.getByLabel('Senha', { exact: true }).fill(senha)
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByText('Equipe revisora', { exact: true })).toBeVisible()
+})
+
+test('convite sem sessão válida não autoriza acesso ou definição de senha', async ({ page }) => {
+  await simularTiles(page)
+  await page.goto('/#type=invite')
+  await expect(page.getByRole('heading', { name: 'Convite indisponível' })).toBeVisible()
+  await expect(page.getByLabel('Nova senha', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Entrar com senha' }).click()
+  await expect(page.getByRole('heading', { name: 'Entrar na revisão' })).toBeVisible()
+})
+
 test('aprova com foto, publica na camada correta e protege a autoria em outra sessão', async ({ page, browser }) => {
   test.setTimeout(60000)
   const registro = await criarRegistro()

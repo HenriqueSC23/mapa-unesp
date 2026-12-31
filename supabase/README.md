@@ -7,3 +7,5 @@ Na raiz, com Docker iniciado, execute `npm ci`, `npx supabase start -x realtime,
 Para conectar as telas ao ambiente, copie `../.env.example` para `.env.local` na raiz e preencha com a URL e a chave publicável. A matriz consulta as credenciais locais diretamente pela CLI.
 
 Para as decisões de acesso, configuração hospedada e cotas, consulte [Etapa 4](../docs/etapa-4-supabase.md).
+
+O projeto hospedado do mapa e o roteiro de validação estão na [Etapa 7](../docs/etapa-7-publicacao.md). As migrações são compartilhadas entre local e produção. Sessões anônimas, URLs e CAPTCHA são configurações do Auth, aplicadas separadamente no painel hospedado.
