@@ -2,6 +2,8 @@
 
 Etapa aberta em 31/12/2026. O endereço público é [mapa-unesp-gray.vercel.app](https://mapa-unesp-gray.vercel.app/). O projeto está no espaço **Checkin's projects**, plano Hobby, com origem em `HenriqueSC23/mapa-unesp`, branch `main`. O [painel da Vercel](https://vercel.com/checkins-projects-d8e573d7/mapa-unesp) confirmou a primeira publicação como pronta no commit `ff0c077a7681b54c77699fa5a4f87f54e75c6c06`.
 
+O push de `a8671aa2b3877284b8d79ed3adbfa346a2de9e87` gerou automaticamente a publicação `7nEQdr92tWkgzLDted3WgnjK7dfT`, confirmada como pronta na Vercel. Os seis testes de abertura pública foram repetidos nesta versão e passaram nos três perfis. O cadastro e a revisão em produção aguardam a conexão ao banco hospedado.
+
 ## Configuração de produção
 
 O primeiro deploy publica a cartografia e a interface. O Supabase hospedado ainda não foi conectado. O acesso ao painel está autenticado. O formulário do novo projeto foi preparado como `mapa-unesp`, plano Free, região São Paulo (`sa-east-1`), com Data API habilitada e concessão automática de acesso a novas tabelas desativada. A criação aguarda a definição da senha do banco pelo titular. Nenhuma migração foi aplicada em um banco remoto e nenhuma conta revisora hospedada foi criada nesta etapa.
@@ -39,7 +41,7 @@ Resultados da preparação, com Node.js 24.11.1, Vite 8.4.4 e Supabase CLI 3.7.0
 | Revisão e exibição com Supabase local | 9/9. |
 | Contrato Turnstile simulado | 9/9. |
 | Matriz de permissões local | 7/7. |
-| Abertura no endereço público | 6/6, incluindo WebKit móvel, sem violação automatizada de acessibilidade. Versão inicial `ff0c077`. |
+| Abertura no endereço público | 6/6, incluindo WebKit móvel, sem violação automatizada de acessibilidade. Repetidos após o deploy de `a8671aa`, todos passaram. |
 | Auditoria de dependências | Sem vulnerabilidades altas ou críticas. Duas moderadas em dependências de desenvolvimento (`minimatch` e `@isaacs/nonrecursive-glob-match`). |
 
 Uma execução concorrente perdeu arquivos de trace compartilhados. As saídas de consulta e cadastro foram separadas e as suítes foram repetidas em sequência, com todos os cenários aprovados. Os testes locais não comprovam as permissões do ambiente remoto. A medição final de desempenho, a restauração de exportação e a validação em celular físico permanecem abertas.
