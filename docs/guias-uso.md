@@ -26,7 +26,7 @@ Apenas a preferência de dispensar o convite é salva no navegador (`mapa-unesp-
 
 ## Validação
 
-Verificação em 01/01/2027, Windows, Node 24.11.1, React 19.3.1, Vite 8.4.4 e Playwright 1.66.0. Os testes usam a build de produção, Chromium no computador e Android simulado e WebKit no iPhone simulado. Os fluxos autenticados usam somente contas e registros sintéticos no Supabase local.
+Implementação identificada pelo commit [`b8ecb32`](https://github.com/HenriqueSC23/mapa-unesp/commit/b8ecb32). Verificação em 01/01/2027, Windows, Node 24.11.1, React 19.3.1, Vite 8.4.4 e Playwright 1.66.0. Os testes usam a build de produção, Chromium no computador e Android simulado e WebKit no iPhone simulado. Os fluxos autenticados usam somente contas e registros sintéticos no Supabase local.
 
 | Verificação | Resultado |
 | --- | --- |
