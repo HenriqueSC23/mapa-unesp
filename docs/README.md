@@ -11,3 +11,4 @@
 - [Etapa 6 — revisão e publicação de pontos](etapa-6-revisao.md) para acesso da equipe, fila, decisões e consulta pública.
 - [Etapa 7 — publicação e demonstração](etapa-7-publicacao.md) para o endereço público, configuração hospedada, validação e bloqueios restantes.
 - [Backup e recuperação](backup-recuperacao.md) para exportar registros e fotos, conferir a integridade e restaurar em ambiente separado.
+- [Guias de uso](guias-uso.md) para os percursos interativos de consulta, cadastro e revisão e sua validação.

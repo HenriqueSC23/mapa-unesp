@@ -18,6 +18,8 @@ O cadastro usa o mesmo painel. Na localização, a gaveta compacta deixa o mapa 
 
 A revisão organiza a fila em Pendentes, Aprovados e Rejeitados, com busca por título, atualização e paginação. A ficha reúne a observação, a posição no mapa, a origem e a autoria restrita. A foto abre sob demanda. Aprovar e rejeitar exigem confirmação, e publicar a foto depende de uma opção inicialmente desmarcada. As fichas públicas identificam a contribuição de campo, sua origem e a posição conferida.
 
+A ajuda usa um catálogo simples de percursos e popups com a mesma tipografia, superfícies e cores da ARQ HAB. Os passos destacam controles reais, mostram progresso e podem ser fechados sem sair do formulário. No celular, o botão Ajuda fica ao lado da busca; no computador, junto dos controles do cabeçalho. Os [guias de uso](guias-uso.md) detalham o comportamento e a validação.
+
 ## Estrutura das telas
 
 | Tela | No celular | No computador |

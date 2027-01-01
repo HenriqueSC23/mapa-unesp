@@ -51,6 +51,48 @@ async function entrar(page: Page, usuario: Awaited<ReturnType<typeof conta>>) {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 }
 
+test('guia acompanha a fila e o detalhe sem alterar a decisão nem a autorização da foto', async ({ page }, testInfo) => {
+  test.setTimeout(60_000)
+  const registro = await criarRegistro()
+  const revisora = await conta(true)
+  await entrar(page, revisora)
+  await expect(page.locator('.review-queue')).toBeVisible()
+  const decisoes: string[] = []
+  page.on('request', (pedido) => { if (pedido.url().includes('/rpc/revisar_registro')) decisoes.push(pedido.url()) })
+  const abrirGuia = async () => {
+    await page.getByRole('button', { name: 'Ajuda', exact: true }).click()
+    await page.getByRole('button', { name: /^Revisar registros/ }).click()
+    await expect(page.locator('.driver-popover')).toBeVisible()
+  }
+  const avancar = async (titulo: string) => {
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+    await expect(page.locator('.driver-popover-title')).toHaveText(titulo)
+  }
+  await abrirGuia()
+  await expect(page.locator('.driver-popover-title')).toHaveText('Organize a fila')
+  await avancar('Encontre um registro')
+  await avancar('Abra um item para conferir')
+  await avancar('Publicação exige uma decisão')
+  await page.getByRole('button', { name: 'Concluir guia', exact: true }).click()
+  await page.locator('#revisar-' + registro.id).click()
+  await page.getByRole('checkbox', { name: /Publicar a foto/ }).check()
+  await abrirGuia()
+  await expect(page.locator('.driver-popover-title')).toHaveText('Confira o registro')
+  await avancar('Examine a foto')
+  await avancar('Decida sobre a publicação da foto')
+  await page.screenshot({ path: testInfo.outputPath('guia-revisao.png') })
+  await avancar('Aprove ou rejeite com atenção')
+  await avancar('Confira o resultado no mapa')
+  await page.getByRole('button', { name: 'Concluir guia', exact: true }).click()
+  await expect(page.getByRole('heading', { name: registro.titulo })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Publicar a foto/ })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Aprovar', exact: true })).toBeVisible()
+  expect(decisoes).toEqual([])
+  const resultado = await registro.autor.banco.from('registros_campo').select('status').eq('id', registro.id).single()
+  expect(resultado.error).toBeNull()
+  expect(resultado.data?.status).toBe('pendente')
+})
+
 test('ativa convite com sessão real e permite entrar novamente com a senha escolhida', async ({ page }) => {
   const email = 'convite-' + randomUUID() + '@example.invalid'
   const convite = await admin.auth.admin.generateLink({ type: 'invite', email })

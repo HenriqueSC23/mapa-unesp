@@ -4,6 +4,8 @@ Os testes Playwright exercitam a build de produção em desktop, Android simulad
 
 O teste de carregamento do painel retém seu chunk de JavaScript até conferir o destino de `aria-controls`, evitando uma referência a um elemento ausente durante a abertura.
 
+`ajuda.spec.ts` verifica o carregamento sob demanda dos guias, navegação entre painéis, teclado e foco, acessibilidade, telas estreitas, preferência do convite e funcionamento sem localStorage. Confere que abrir a ajuda mantém campos e foto e não envia registros. A suíte de revisão também percorre a fila e um detalhe autorizado sem alterar a situação ou a escolha de publicação da foto.
+
 `npm run test:cadastro` executa `cadastro.spec.ts` com a configuração `playwright.cadastro.config.ts`, usando o Supabase local já iniciado. O build recebe somente a URL e a chave pública local. Os testes enviam dados e imagens sintéticos, consultam o registro pela sessão da própria pessoa e simulam respostas perdidas do upload e do envio. A suíte de consulta usa `test:e2e` e funciona sem banco.
 
 `npm run test:revisao` usa a mesma configuração pública local e uma saída própria em `test-results/revisao`. A suíte cria contas sintéticas, atribui a revisão pelo Docker local, aprova ou rejeita registros e confere o resultado em outra sessão. A leitura pública usa a projeção sem autoria. Os testes isolados da consulta simulam a lista de registros para preservar resultados reproduzíveis.

@@ -715,3 +715,34 @@ details[open] summary svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .drawer, .layer-switch, .layer-switch::after { transition: none; }
 }
+
+/* Ajuda permanece acessível durante o cadastro e a revisão. */
+.app-header { position: relative; }
+.help-invitation {
+  position: fixed; z-index: 1000; right: 18px; bottom: 30px; display: flex; align-items: start; gap: 8px;
+  width: min(320px, calc(100vw - 24px)); padding: 16px; background: var(--paper);
+  border: 1px solid var(--border); border-radius: var(--control-radius); box-shadow: var(--floating-shadow);
+}
+.help-invitation > div { flex: 1; }
+.help-invitation strong { font-size: 15px; font-weight: 650; }
+.help-invitation p { margin: 6px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.help-invitation-link { min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.help-loading { position: fixed; z-index: 1500; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 20px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--floating-shadow); }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .help-entry span, .review-entry span, .add-point-button span { display: none; }
+  .help-entry, .review-entry, .add-point-button { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 760px) {
+  .help-entry { position: absolute; top: 66px; right: 10px; width: 44px; height: 44px; justify-content: center; border: 1px solid var(--border); border-radius: var(--control-radius); }
+  .help-entry span { display: none; }
+  .search-form, .app-header > .combobox-input { margin-right: 64px; }
+  .help-invitation { right: 12px; bottom: 26px; }
+}
+@media (max-width: 355px) { .help-entry { top: 56px; } }
+@media (min-width: 560px) and (max-width: 760px) and (max-height: 600px) {
+  .help-entry { position: static; border: 0; }
+  .search-form, .app-header > .combobox-input { margin-right: 6px; }
+  .app-brand { gap: 6px; }
+  .app-brand img { width: 46px; height: 46px; }
+  .app-brand h1 { font-size: 14px; }
+}

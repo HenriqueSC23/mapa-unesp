@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BookOpen, ChevronDown, Layers3, MapPin, Plus, Search, ShieldCheck } from 'lucide-react'
+import { BookOpen, ChevronDown, CircleHelp, Layers3, MapPin, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import Mapa from './mapa/Mapa'
 import type { Foco } from './mapa/Mapa'
 import type { Aba } from './mapa/Painel'
@@ -9,11 +9,14 @@ import { feicaoDoRegistro, lugarDaFeicao } from './mapa/registros'
 import type { Categoria, Coordenadas, Feicao, FiltrosHabitacao, Lugar } from './mapa/dados'
 import type { EtapaCadastro } from './cadastro/Cadastro'
 import { tipoAtivacao } from './revisao/convite'
+import { dispensarConvite, mostrarConvite } from './ajuda/tipos'
+import type { VistaGuia } from './ajuda/tipos'
 
 const Busca = lazy(() => import('./mapa/Busca'))
 const Painel = lazy(() => import('./mapa/Painel'))
 const Cadastro = lazy(() => import('./cadastro/Cadastro'))
 const Revisao = lazy(() => import('./revisao/Revisao'))
+const Ajuda = lazy(() => import('./ajuda/Ajuda'))
 
 const filtrosIniciais: FiltrosHabitacao = { decada: '', programa: '' }
 const consultaEstreita = '(max-width: 760px)'
@@ -40,6 +43,9 @@ export default function App() {
   const [sairCadastro, setSairCadastro] = useState(false)
   const [pino, setPino] = useState<Coordenadas>([-49.1004, -22.3163])
   const [pinoRevisao, setPinoRevisao] = useState<Coordenadas | null>(null)
+  const [ajudaCarregada, setAjudaCarregada] = useState(false)
+  const [ajudaAberta, setAjudaAberta] = useState(false)
+  const [conviteAjuda, setConviteAjuda] = useState(mostrarConvite)
   const publicados = usePublicados()
   const feicoesPublicadas = useMemo(() => publicados.registros.map(feicaoDoRegistro), [publicados.registros])
   const todasFeicoes = useMemo(() => [...feicoes, ...feicoesPublicadas], [feicoesPublicadas])
@@ -170,6 +176,31 @@ export default function App() {
     requestAnimationFrame(restaurarFoco)
   }
 
+  function ocultarConvite() {
+    dispensarConvite()
+    setConviteAjuda(false)
+  }
+
+  function abrirAjuda() {
+    ocultarConvite()
+    setAjudaCarregada(true)
+    setAjudaAberta(true)
+  }
+
+  function prepararGuia(vista: VistaGuia) {
+    moverFoco.current = false
+    if (vista === 'cadastro' || vista === 'cadastro-dados') {
+      if (!cadastrando) iniciarCadastro(document.getElementById('abrir-ajuda')!)
+      // O mesmo componente continua montado: campos, foto e protocolo não são reiniciados.
+      if (etapaCadastro !== 'sucesso') setEtapaCadastro(vista === 'cadastro' ? 'posicao' : 'dados')
+      setPainelAberto(true)
+      return
+    }
+    if (cadastrando) return
+    if (vista === 'mapa') setPainelAberto(false)
+    else abrirAba(vista)
+  }
+
   return (
     <div className="app">
       <header className="app-header">
@@ -206,6 +237,10 @@ export default function App() {
             aria-expanded={painelAberto && aba === 'revisao'} onClick={(event) => alternarPainel('revisao', event.currentTarget)}>
             <ShieldCheck size={18} aria-hidden="true" /><span>Revisão</span>
           </button>
+          <button type="button" id="abrir-ajuda" className="toolbar-button help-entry" aria-label="Ajuda"
+            aria-haspopup="dialog" aria-expanded={ajudaAberta} onClick={abrirAjuda}>
+            <CircleHelp size={18} aria-hidden="true" /><span>Ajuda</span>
+          </button>
           <button type="button" id="adicionar-ponto" className="add-point-button" aria-label="Adicionar ponto" disabled={cadastrando}
             onClick={(event) => iniciarCadastro(event.currentTarget)}>
             <Plus size={19} aria-hidden="true" /><span>Adicionar ponto</span>
@@ -235,6 +270,18 @@ export default function App() {
           )}
         </Suspense>
       </main>
+      {conviteAjuda && (!painelAberto || !movel) && !cadastrando && !ajudaAberta && aba !== 'revisao' && (
+        <aside className="help-invitation" aria-label="Guia para novos usuários">
+          <div><strong>Primeira vez no mapa?</strong><p>Conheça os passos para consultar, cadastrar e revisar.</p>
+            <button type="button" className="help-invitation-link" onClick={abrirAjuda}>Ver guias de uso</button></div>
+          <button type="button" className="icon-button" aria-label="Dispensar convite de ajuda" onClick={ocultarConvite}><X size={18} aria-hidden="true" /></button>
+        </aside>
+      )}
+      {ajudaCarregada && <Suspense fallback={ajudaAberta ? <p role="status" className="help-loading">Carregando ajuda…</p> : null}>
+        <Ajuda aberta={ajudaAberta} onAberta={setAjudaAberta}
+          contexto={{ cadastro: cadastrando ? etapaCadastro : null, confirmandoSaida: sairCadastro }}
+          onPreparar={prepararGuia} />
+      </Suspense>}
     </div>
   )
 }
