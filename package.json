@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:permissoes": "node --test supabase/tests/permissoes.test.mjs",
+    "test:backup": "node --test supabase/backup/backup.test.mjs supabase/backup/restauracao.test.mjs",
     "test:cadastro": "playwright test --config playwright.cadastro.config.ts",
     "test:revisao": "playwright test --config playwright.revisao.config.ts",
     "test:turnstile": "playwright test --config playwright.turnstile.config.ts",

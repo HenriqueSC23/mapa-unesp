@@ -88,3 +88,30 @@ test('permite recarregar a verificação quando o script falha', async ({ page }
   await page.getByRole('button', { name: 'Recarregar verificação' }).click()
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
 })
+
+test('oferece recuperação quando o widget carrega sem responder e permite reabrir o formulário', async ({ page }) => {
+  await page.clock.install()
+  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', (route) => route.fulfill({
+    contentType: 'text/javascript', body: `let chamadas = 0;
+      window.turnstile = {
+        render(el, op) {
+          chamadas++;
+          el.textContent = 'Widget sintético aguardando';
+          if (chamadas > 1) op.callback('token-sintetico-recuperado');
+          return String(chamadas);
+        }, remove() {}
+      };`,
+  }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Revisão', exact: true }).click()
+  await expect(page.getByText('Widget sintético aguardando')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeDisabled()
+  await page.clock.fastForward(20_001)
+  await expect(page.getByRole('alert')).toContainText('Não foi possível concluir a verificação')
+  await page.getByRole('button', { name: 'Recarregar verificação', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Revisão', exact: true }).click()
+  await page.getByRole('button', { name: 'Revisão', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
+})

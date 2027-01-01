@@ -19,6 +19,39 @@ test('abre o mapa público com tiles reais, busca fora da prancha e ficha', asyn
   expect(erros).toEqual([])
 })
 
+test('exibe o ponto enviado no celular fora da prancha mantendo a foto restrita', async ({ page, request }, testInfo) => {
+  const id = process.env.MAPA_TESTE_CELULAR_ID
+  const url = process.env.MAPA_SUPABASE_URL
+  const chave = process.env.MAPA_SUPABASE_PUBLISHABLE_KEY
+  test.skip(!id || !url || !chave, 'Informe um ponto sintético aprovado com foto privada e a configuração pública.')
+  const headers = { apikey: chave! }
+  const resposta = await request.get(url + '/rest/v1/pontos_publicados', { headers, params: { id: 'eq.' + id, select: '*' } })
+  expect(resposta.status()).toBe(200)
+  const registros = await resposta.json() as Array<Record<string, unknown>>
+  expect(registros).toHaveLength(1)
+  const registro = registros[0]
+  expect(registro.foto_caminho).toBeNull()
+  for (const campo of ['nome_autor', 'autor_id', 'revisor_id']) expect(registro).not.toHaveProperty(campo)
+  const titulo = registro.titulo as string
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Buscar no mapa' }).fill(titulo)
+  await page.getByRole('option').filter({ hasText: titulo }).click()
+  await expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible()
+  const expandir = page.getByRole('button', { name: 'Expandir detalhes' })
+  if (await expandir.isVisible()) await expandir.click()
+  await expect(page.getByRole('dialog')).toContainText('Sistema viário')
+  await expect(page.getByRole('dialog')).toContainText('Fora do recorte da prancha')
+  await expect(page.getByRole('button', { name: 'Ver foto do local', exact: true })).toHaveCount(0)
+  for (const prefixo of ['object/authenticated/', 'object/info/authenticated/']) {
+    const foto = await request.get(url + '/storage/v1/' + prefixo + 'fotos-campo/' + id + '/foto.jpg', { headers })
+    expect([400, 401, 403, 404]).toContain(foto.status())
+  }
+  const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('ponto-celular-foto-privada.png'), fullPage: true })
+})
+
 test('permite ajustar o pino e abrir o formulário no endereço público', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Adicionar ponto' }).click()

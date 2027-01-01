@@ -4,7 +4,7 @@ import globals from 'globals'
 import typescript from 'typescript-eslint'
 
 export default typescript.config(
-  { ignores: ['dist/**', 'coverage/**', 'test-results/**', 'playwright-report/**', '.playwright-browsers/**'] },
+  { ignores: ['dist/**', 'backups/**', 'coverage/**', 'test-results/**', 'playwright-report/**', '.playwright-browsers/**'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...typescript.configs.recommended],

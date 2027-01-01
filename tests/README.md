@@ -12,6 +12,10 @@ A suíte de revisão também gera um convite pelo Auth local, valida o link sem 
 
 `npm run test:turnstile` usa uma build isolada com configurações públicas sintéticas. Simula o contrato do widget e do Auth para verificar bloqueio sem token, expiração, encaminhamento do token, renovação e falha de carregamento. Não usa CAPTCHA real nem comprova a configuração hospedada. Execute as suítes que geram build em sequência, pois compartilham `dist/`.
 
+A suíte também avança o relógio para conferir a recuperação de um widget que carrega sem responder, a nova tentativa e a reabertura do painel.
+
 `npm run test:publicacao` confere a abertura no endereço público, com tiles reais, acessibilidade, busca fora da prancha e posicionamento do pino nos três perfis. `MAPA_PUBLICADO_URL` permite selecionar outra publicação. A suíte não escreve registros nem substitui a jornada de cadastro, revisão e exibição com o Supabase hospedado ou a validação em celular físico.
 
 Com `MAPA_TESTE_REGISTRO_ID`, `MAPA_SUPABASE_URL` e `MAPA_SUPABASE_PUBLISHABLE_KEY`, a suíte também verifica um registro sintético aprovado com foto pública. Cada perfil usa sessão nova. Confere busca, ficha, imagem, camada, acessibilidade e API sem autoria. O bucket continua sem listagem e sem emissão de URL assinada para visitantes. As capturas ficam em `test-results/publicacao/`, fora do Git. Use somente registros identificados de demonstração.
+
+Com `MAPA_TESTE_CELULAR_ID` e a configuração pública do banco, a suíte publicada também confere um ponto sintético aprovado com foto privada: ficha, cobertura fora da prancha, categoria, ausência de autoria e recusa do arquivo e das informações no Storage. A medição com escrita em produção é feita separadamente pelo navegador normal, com CAPTCHA real, conforme a [etapa 7](../docs/etapa-7-publicacao.md).

@@ -2,7 +2,7 @@
 
 Etapa aberta em 31/12/2026. O endereço público é [mapa-unesp-gray.vercel.app](https://mapa-unesp-gray.vercel.app/). O projeto está no espaço **Checkin's projects**, plano Hobby, com origem em `HenriqueSC23/mapa-unesp`, branch `main`. O [painel da Vercel](https://vercel.com/checkins-projects-d8e573d7/mapa-unesp) confirmou a primeira publicação como pronta no commit `ff0c077a7681b54c77699fa5a4f87f54e75c6c06`.
 
-A jornada de cadastro, revisão e consulta pública foi validada no frontend do commit `6e08a6efabb80d9683fd71f5b7b6f3a9f43893d5`, publicação `4WS9C25iKWboWgLmFdk5VBExA5Mv`, confirmada como pronta na Vercel. O ambiente hospedado recebeu também a migração `20261231180000_fotos_publicadas_info.sql`. Os nove testes públicos passaram em desktop Chromium, Android Chromium e iPhone WebKit, com contextos sem sessão e tiles reais. A etapa permanece aberta para os critérios finais abaixo.
+A jornada inicial foi validada no frontend `6e08a6e`, com a migração `20261231180000_fotos_publicadas_info.sql` aplicada. A complementação em 01/01/2027 usou o frontend `646f58deab943e0a06d59c0618152f757d6cc4f8`, publicação `9ZtSUpiNuqEy1Fyc3JvbfwFuFnCj`, confirmada como pronta na Vercel. Incluiu dois envios em Samsung A17 com Chrome, revisão pelo computador, medição de três envios com foto e restauração de uma cópia do banco e dos arquivos em outro ambiente. Os resultados e os limites dessa validação estão abaixo.
 
 ## Configuração de produção
 
@@ -52,7 +52,19 @@ Um segundo registro sintético, **TESTE MVP 31-12 — rejeição**, protocolo `a
 
 Para conferir a retirada da autorização da foto, a administração alterou temporariamente apenas `publicar_foto` do primeiro registro sintético para `false`. O ponto continuou público, `foto_caminho` passou a `null`, e tanto o download quanto as informações do arquivo recusaram acesso público. A autorização foi restaurada para `true` e a foto voltou a abrir na ficha. Esse procedimento administrativo testa a restrição em produção; a aprovação mantendo foto privada pela interface é coberta pela suíte local.
 
-Em uma segunda abertura do cadastro no navegador automatizado, o widget do CAPTCHA permaneceu vazio e o envio ficou bloqueado. O formulário sintético foi descartado sem criar registro. O envio inicial com CAPTCHA real e imagem funcionou. Repetir múltiplos envios no aparelho físico integra a validação pendente de campo.
+Em uma segunda abertura do cadastro no navegador automatizado, o widget do CAPTCHA permaneceu vazio e o envio ficou bloqueado. O formulário sintético foi descartado sem criar registro. O envio inicial com CAPTCHA real e imagem funcionou. Na complementação foram concluídos dois envios no celular físico e três no Edge normal, conforme os resultados abaixo.
+
+Na complementação, foi acrescentada recuperação para widget sem resposta: após 20 segundos, a interface mantém o envio bloqueado, informa a falha e oferece **Recarregar verificação**. Uma resposta válida posterior também libera o formulário. Os quatro cenários do contrato, nos três perfis, passaram em 12 testes. O CAPTCHA continua obrigatório. O envio automatizado sem interface foi interrompido antes da escrita quando não recebeu verificação; a medição real foi feita depois pelo Edge normal, com conclusões automáticas do widget real.
+
+## Jornada em aparelho físico e aprovação com foto privada
+
+O titular confirmou dois cadastros pelo **Samsung A17, Chrome**, em 01/01/2027, e adotou o dimensionamento de **30 participantes × 10 fotos**. O primeiro ponto, **Teste mvp celular**, protocolo `ebaa7ea6-0344-4129-9294-41045f71b0b8`, ficou na categoria Educação, dentro da prancha. A revisão abriu sua foto restrita e o aprovou pela interface, mantendo desmarcada a publicação da imagem. Na API sem sessão, o ponto apareceu sem autoria e com `foto_caminho = null`; download e informações da foto retornaram HTTP 400.
+
+O segundo envio, **Teste celular nações unidas**, protocolo `93ca5833-6964-4f42-abe2-677971122eae`, completou o roteiro solicitado de busca e cadastro fora da prancha. A posição `-22.333620, -49.055506` está fora do recorte. O titular confirmou a conclusão do cadastro. A aprovação foi feita pelo computador na camada Sistema viário, também com a foto privada. A ficha pública identifica a cobertura fora da prancha.
+
+A proteção entre participantes foi conferida no PostgreSQL hospedado em uma transação com `role = authenticated` e claims de outra sessão anônima já existente. Foram confirmados: ausência de papel de revisão, autoria alheia invisível, foto restrita invisível ao Storage e projeção pública acessível sem a foto. A tentativa de `revisar_registro` lançou `insufficient_privilege`, e a transação terminou em rollback. Isso confere a RLS e a função hospedadas; os testes completos com tokens reais de visitante, conta comum, autoria e revisão foram executados na API local e repetidos na recuperação. Nenhum token real foi copiado para os testes ou para o Git.
+
+O teste físico é relatado pelo titular e conferido pelos registros recebidos; não houve observação presencial, filmagem, versão exata do Chrome ou medição do tempo de tarefa no aparelho. A observação da professora e de uma aluna prevista no [design de usabilidade](design-mvp.md) continua como aceite de uso da disciplina antes da demonstração à turma.
 
 ## Correção da entrega de fotos no Storage hospedado
 
@@ -68,7 +80,7 @@ O teste de abertura pública detectou uma referência ARIA transitória ao paine
 
 `npm run test:publicacao` verifica o endereço real, sem simular os tiles, nos perfis desktop Chromium, Android Chromium e iPhone WebKit. Confere resposta HTTP, idioma, mapa-base, acessibilidade automatizada, busca fora da prancha, ficha e ajuste do pino. Com `MAPA_TESTE_REGISTRO_ID`, `MAPA_SUPABASE_URL` e `MAPA_SUPABASE_PUBLISHABLE_KEY`, também confere o ponto sintético aprovado, a imagem, a camada e as restrições da API e do Storage. A suíte faz apenas leitura e não substitui o teste em celular físico.
 
-`npm run test:turnstile` confere o contrato da integração com respostas sintéticas. Os nove cenários passaram, abrangendo token ausente ou expirado, encaminhamento ao Auth, recuperação do script e renovação depois de erro. Esses testes não resolvem desafios reais e não comprovam a configuração da conta externa.
+`npm run test:turnstile` confere o contrato da integração com respostas sintéticas. Os doze cenários passaram, abrangendo token ausente ou expirado, encaminhamento ao Auth, recuperação do script, widget sem resposta, reabertura do formulário e renovação depois de erro. Esses testes não resolvem desafios reais e não comprovam a configuração da conta externa.
 
 Resultados da preparação de 31/12/2026 e da validação complementar de 01/01/2027, com Node.js 24.11.1, Vite 8.4.4 e Supabase CLI 3.7.0.
 
@@ -79,13 +91,14 @@ Resultados da preparação de 31/12/2026 e da validação complementar de 01/01/
 | Consulta local | 33/33, incluindo a referência ARIA durante o carregamento do painel. |
 | Cadastro com Supabase local | 12/12. |
 | Revisão e exibição com Supabase local | 15/15, incluindo convite real no Auth local, definição de senha, novo login e recusa de link sem sessão. |
-| Contrato Turnstile simulado | 9/9. |
+| Contrato Turnstile simulado | 12/12, incluindo recuperação do widget sem resposta. |
 | Matriz de permissões local | 7/7. |
-| Consulta no endereço público | 9/9, incluindo foto pública e WebKit móvel, sem violação automatizada de acessibilidade. Repetidos em 01/01/2027 no frontend `6e08a6e` com a migração de informações da foto aplicada. |
-| Revisão manual no endereço público | Aprovação com foto e rejeição confirmadas pela interface e pela API. Retirada e restauração administrativa da autorização da foto conferidas. |
+| Consulta no endereço público | 12/12 em 44,2 s: abertura, cadastro sem envio, ponto com foto pública e ponto do celular fora da prancha com foto restrita, nos três perfis. Sem violações automatizadas de acessibilidade. |
+| Revisão manual no endereço público | Aprovação com foto pública, aprovação dos dois envios do celular com foto privada e rejeição dos ensaios confirmadas. Retirada e restauração administrativa da autorização da foto conferidas. |
+| Integridade e recuperação | 5/5 testes. Ensaio sintético com 142 registros e 109 fotos; cópia de produção com 4 registros e 3 fotos restaurada separadamente. |
 | Auditoria de dependências | Sem vulnerabilidades altas ou críticas. Duas moderadas em dependências de desenvolvimento (`minimatch` e `@isaacs/nonrecursive-glob-match`). |
 
-Uma execução concorrente perdeu arquivos de trace compartilhados. As saídas de consulta e cadastro foram separadas e as suítes foram repetidas em sequência, com todos os cenários aprovados. As evidências locais e hospedadas são identificadas separadamente nesta página. A restauração de exportação e a validação em celular físico permanecem abertas.
+Uma execução concorrente perdeu arquivos de trace compartilhados. As saídas de consulta e cadastro foram separadas e as suítes foram repetidas em sequência, com todos os cenários aprovados. As evidências locais, hospedadas e relatadas pelo titular são identificadas separadamente nesta página.
 
 ## Desempenho do endereço publicado
 
@@ -100,17 +113,33 @@ Em 01/01/2027, foram feitas três rodadas do Lighthouse 13.9.0 em processos novo
 
 O carregamento passou nos limites do ciclo: LCP de até 2,5 s, mapa-base completo em até 4 s, CLS de até 0,10 e TBT de até 200 ms. O tempo do mapa usa a marca `mapa-consulta-pronto`, emitida quando todos os tiles iniciais carregam sem falhas; os controles e as camadas são verificados pela suíte funcional.
 
-A transferência inicial de JavaScript e CSS foi de aproximadamente **192 KB**, incluindo o índice de busca carregado sob demanda, dentro do limite de 350 KB. Tiles ficaram em cerca de 157 KB, a fonte local em 36 KB e o GeoJSON em 40 KB nas rodadas com corpo observado. A primeira rodada encerrou a captura desse GeoJSON sem corpo registrado; isso não altera a marca dos tiles nem os tempos de pintura. Os relatórios completos e o resumo ficam em `test-results/desempenho-publicacao/`, fora do Git. A mediana de três envios com foto sob o mesmo perfil de rede continua pendente.
+A transferência inicial de JavaScript e CSS foi de aproximadamente **192 KB**, incluindo o índice de busca carregado sob demanda, dentro do limite de 350 KB. Tiles ficaram em cerca de 157 KB, a fonte local em 36 KB e o GeoJSON em 40 KB nas rodadas com corpo observado. A primeira rodada encerrou a captura desse GeoJSON sem corpo registrado; isso não altera a marca dos tiles nem os tempos de pintura. Os relatórios completos e o resumo ficam em `test-results/desempenho-publicacao/`, fora do Git.
 
-## Critérios para encerrar a etapa
+### Envio com foto
 
-Para fechar a etapa, registrar evidência destes itens no ambiente hospedado.
+Três cadastros sintéticos reais pelo Edge normal, tela de 412 × 823, download de 1,6 Mbps, upload de 1 Mbps, latência de 150 ms e CPU em 4×. A imagem PNG sintética tinha 4.659.519 bytes e foi reduzida pela aplicação a JPEG de **366.219 bytes** em cada rodada. O widget real concluiu automaticamente antes do envio. A primeira rodada incluiu a criação de sessão anônima; as demais reutilizaram essa sessão, como ocorre no uso consecutivo.
 
-- Repetir o roteiro em celular físico, incluindo envios consecutivos com CAPTCHA e foto e aprovação no computador, com observação de usabilidade. A simulação móvel automatizada deve ser identificada como tal.
-- Aprovar um envio mantendo a foto privada pela interface hospedada e conferir os acessos também com a sessão de um participante comum. A suíte local cobre a matriz completa; em produção foram conferidos o envio próprio, a revisão, a consulta sem sessão e a retirada administrativa da autorização da foto.
-- Medir três envios com foto no perfil de rede definido no ciclo de validação. O carregamento publicado já passou nas três rodadas acima; a busca local tem orçamento automatizado de 30 consultas.
-- Confirmar o volume da turma e de fotos previsto para o piloto diante das cotas observadas abaixo.
-- Recuperar uma exportação de teste em ambiente separado. A exportação deve incluir registros, vínculos de autoria necessários à recuperação e arquivos do bucket. Um dump do banco sozinho não conserva o conteúdo das fotos. Manter esses arquivos fora do Git.
+| Rodada | Tempo até confirmação | Protocolo |
+| --- | --- | --- |
+| 1 | 5,844 s | `55f5ab9b-f99e-4bda-bd79-b8ddee860c99` |
+| 2 | 4,937 s | `a2ec745e-95b9-4003-b4a6-ca7859655e8c` |
+| 3 | 5,029 s | `130a3a72-121e-458c-9c6a-3d2ebf27cb2c` |
+
+A mediana de **5,029 s** passou na meta de 10 s. O cronômetro vai do início da ação de envio à confirmação visível e inclui a ida e volta da automação. Preparação da imagem, preenchimento e espera pelo CAPTCHA ficam antes desse intervalo. Os três registros foram confirmados como pendentes e com foto privada e, depois, rejeitados pela revisão para não entrarem no mapa de demonstração. A fila terminou vazia. Rede, CPU e viewport foram restaurados após o ensaio. O resumo está em `test-results/desempenho-envio/resumo.json`, fora do Git.
+
+## Recuperação do backup
+
+O procedimento está em [Backup e recuperação](backup-recuperacao.md). `npm run test:backup` passou em cinco testes: leitura fiel do CSV, proteção dos vínculos e caminhos, recusa de arquivo ausente ou corrompido, bloqueio de destinos inadequados e recuperação integral em outro Supabase local. O ensaio sintético restaurou **142 registros, 109 fotos, 207 referências de contas, 82 associações de revisão e 56 pontos públicos**. A segunda tentativa de importar no destino preenchido foi recusada.
+
+Também foi exportada uma cópia do ambiente hospedado, em **01/01/2027 às 19:24:26, UTC−3**, antes da aprovação do segundo envio do celular e dos três ensaios de desempenho. Essa fotografia continha **4 registros, 3 fotos, 3 referências de contas, 1 associação de revisão e 2 pontos públicos**. O CSV foi baixado pelo SQL Editor e todos os arquivos do inventário pelo Storage administrativo. O bucket permaneceu privado durante a operação.
+
+O pacote íntegro está em `backups/producao-2027-01-01/pacote/`. Ele foi restaurado no projeto local separado `mapa-unesp-restauracao`, API `127.0.0.1:55321` e banco na porta 55322. Todos os campos dos registros e os bytes das fotos conferiram. A consulta pública, a revisão e a recusa de acesso a dados/fotos restritos foram verificadas. O relatório está em `backups/restauracao-producao-2027-01-01/resultado-restauracao.json`.
+
+A cópia conserva identificadores e e-mails necessários aos vínculos; fica fora do Git, junto às fotos. O ensaio mantém os UUIDs de Auth, mas usa e-mails fictícios, bloqueia login e não importa senhas, hashes ou sessões. A recuperação das contas reais exige convite/definição de senha e a reconfiguração de Auth/CAPTCHA descritos no procedimento. Trata-se da recuperação dos dados do mapa, com escopo explícito; uma cópia completa da plataforma Auth exige também o procedimento administrativo oficial do Supabase.
+
+## Aceite da demonstração
+
+Os testes técnicos de cadastro, revisão, consulta, permissões, carregamento, envio e recuperação têm evidência registrada. O roteiro em celular físico foi realizado pelo titular e conferido no computador. Antes da demonstração da disciplina, permanece o aceite de usabilidade com professora e aluna previsto na referência de design: observar as tarefas, registrar hesitações/tempo e corrigir problemas encontrados. A avaliação técnica não substitui essa observação.
 
 ## Operação gratuita
 
@@ -118,4 +147,6 @@ O mapa usa hospedagem estática no plano Hobby existente. O uso soma-se ao dos d
 
 Na mesma data, o [painel de uso do Supabase](https://supabase.com/dashboard/org/dquvigkazgfnkcqhbjad/usage), ciclo de 28/12/2026 a 28/01/2027, confirmou plano Free e nenhuma cota ultrapassada. O banco do mapa ocupava **25,95 MB**, diante de 0,5 GB por projeto. Storage aparecia como 0,00 GB diante de 1 GB e tráfego de saída como 0,00 GB diante de 5 GB, com mais 5 GB para tráfego servido do cache. Esses valores arredondados e sujeitos a atualização não significam ausência de arquivo: o JPEG sintético foi conferido diretamente com 16.495 bytes. A consulta de logs acumulava 4,45 GB sobre 100 GB. O painel informa atrasos de atualização de até uma hora para tráfego e até 24 horas para algumas métricas.
 
-O dimensionamento inicial está na [Etapa 4](etapa-4-supabase.md). Como referência de capacidade, 1.000 fotos no limite de 500 KB ocupam até 500 MB, cerca de metade da cota de arquivos. Se cada uma for baixada dez vezes, só as fotos transferem cerca de 5 GB; leituras da API também consomem tráfego. O número de participantes e o volume esperado precisam ser confirmados para fechar a estimativa do piloto. Adotar atenção a 80% das cotas e preservar cópias locais conforme a política da disciplina. Nenhum serviço pago ou domínio foi contratado.
+O titular confirmou o cenário da [Etapa 4](etapa-4-supabase.md): **30 pessoas × 10 fotos = 300 registros**, com até **150 MB** de arquivos no limite de 500 KB por foto, cerca de 15% de 1 GB. Dez downloads de cada foto totalizam até **1,5 GB**, antes do tráfego da API, dentro de 5 GB. Usando uma reserva de 10 KB de dados/índices por registro, mais 10 MB de margem para Auth e operação, a estimativa de banco fica abaixo de 40 MB a partir dos 25,95 MB observados. São hipóteses conservadoras de dimensionamento, a confirmar com o consumo do piloto, sem caracterizar uma cota garantida de downloads.
+
+Verificar uso após cada saída de campo e lote de revisão. Pontos de atenção de 80%: banco em **400 MB**, arquivos em **800 MB**, tráfego de saída em **4 GB** por categoria, transferência Vercel em **80 GB** e **800 mil requisições CDN** no período aplicável. Quando uma cota se aproximar disso, interromper expansão do acervo e rever frequência de download/arquivamento com a disciplina; não contratar recursos automaticamente. Guardar a cópia após cada saída e revisão, conforme o procedimento de recuperação. Nenhum serviço pago ou domínio foi contratado.

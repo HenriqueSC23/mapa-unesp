@@ -9,3 +9,5 @@ Para conectar as telas ao ambiente, copie `../.env.example` para `.env.local` na
 Para as decisões de acesso, configuração hospedada e cotas, consulte [Etapa 4](../docs/etapa-4-supabase.md).
 
 O projeto hospedado do mapa e o roteiro de validação estão na [Etapa 7](../docs/etapa-7-publicacao.md). As migrações são compartilhadas entre local e produção. Sessões anônimas, URLs e CAPTCHA são configurações do Auth, aplicadas separadamente no painel hospedado.
+
+O setor [backup/](backup/README.md) exporta registros, vínculos e fotos, confere integridade e ensaia a recuperação em outro Supabase local. `npm run test:backup` exige o ambiente regular iniciado e cria um projeto descartável nas portas 55321/55322. As cópias incluem autoria restrita e permanecem em `backups/`, fora do Git.
